@@ -1,0 +1,34 @@
+{
+  "url": "https://www.kaggle.com/api/v1/datasets/download/warcoder/iit-patna-product-reviews",
+  "archive_sha256": "490aa7948c219904a46a55eba8a53a7cb54fdf955317d70444ff42915deacd39",
+  "original_sha256": "4f543f6a21b561f502106f8026ced59333e91d5b6969453370e80ecefd7ddcad",
+  "encoder": "xlm-roberta-base",
+  "max_tokens": 128,
+  "seed": 42,
+  "C": 0.01,
+  "class_weight": "balanced",
+  "counts": {
+    "test": {
+      "negative": 68,
+      "neutral": 213,
+      "positive": 240
+    },
+    "train": {
+      "negative": 565,
+      "neutral": 1787,
+      "positive": 1820
+    },
+    "valid": {
+      "negative": 77,
+      "neutral": 220,
+      "positive": 222
+    }
+  },
+  "versions": {
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.6.1",
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
+  }
+}
