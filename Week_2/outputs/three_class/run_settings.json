@@ -1,0 +1,51 @@
+{
+  "model": "xlm-roberta-base",
+  "train_languages": [
+    "hi"
+  ],
+  "max_tokens": 128,
+  "c_values_tried": [
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "chosen": {
+    "xlm-roberta-base | sentiment": {
+      "C": 0.01,
+      "class_weight": "balanced",
+      "validation_macro_f1": 0.5227
+    },
+    "xlm-roberta-base | intent": {
+      "C": 0.01,
+      "class_weight": "balanced",
+      "validation_macro_f1": 0.7908
+    }
+  },
+  "seed": 42,
+  "selection_rule": "C and class weighting selected on Hindi validation rows labelled for each task; test rows are not used for model selection.",
+  "dataset_file": "week2_dataset_three_class.csv",
+  "class_mappings": {
+    "sentiment": {
+      "0": "Negative",
+      "1": "Positive",
+      "2": "Neutral"
+    },
+    "intent": {
+      "0": "Opinion",
+      "1": "Factual",
+      "2": "Inquiry"
+    }
+  },
+  "dataset_rows": 17425,
+  "dataset_sha256": "4f543f6a21b561f502106f8026ced59333e91d5b6969453370e80ecefd7ddcad",
+  "versions": {
+    "python": "3.10.19",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "device": "mps"
+}

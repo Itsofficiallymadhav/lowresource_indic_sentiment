@@ -1,0 +1,89 @@
+model,task,part,language,subset,n,accuracy,micro_f1,macro_f1,classes_with_examples
+majority-class,sentiment,val,hi,all labelled rows,497,0.39235412474849096,0.39235412474849096,0.1878612716763006,3
+majority-class,sentiment,val,hi,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,val,hi,UMSAB,324,0.3333333333333333,0.3333333333333333,0.16666666666666666,3
+majority-class,sentiment,val,hi,IndicSentiment not flagged unsure,149,0.4899328859060403,0.4899328859060403,0.32882882882882886,2
+majority-class,sentiment,val,bn,all labelled rows,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,val,bn,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,val,bn,IndicSentiment not flagged unsure,149,0.4899328859060403,0.4899328859060403,0.32882882882882886,2
+majority-class,sentiment,val,mr,all labelled rows,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,val,mr,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,val,mr,IndicSentiment not flagged unsure,149,0.4899328859060403,0.4899328859060403,0.32882882882882886,2
+majority-class,sentiment,test,hi,all labelled rows,1041,0.3611911623439001,0.3611911623439001,0.17689955304634206,3
+majority-class,sentiment,test,hi,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,test,hi,UMSAB,868,0.33294930875576034,0.33294930875576034,0.16652261596081822,3
+majority-class,sentiment,test,hi,IndicSentiment not flagged unsure,148,0.46621621621621623,0.46621621621621623,0.31797235023041476,2
+majority-class,sentiment,test,bn,all labelled rows,1742,0.42078071182548793,0.42078071182548793,0.19744107744107744,3
+majority-class,sentiment,test,bn,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,test,bn,SentNoB,1569,0.4117272147864882,0.4117272147864882,0.1944319036869827,3
+majority-class,sentiment,test,bn,IndicSentiment not flagged unsure,148,0.46621621621621623,0.46621621621621623,0.31797235023041476,2
+majority-class,sentiment,test,mr,all labelled rows,2423,0.3454395377631036,0.3454395377631036,0.17116564417177915,3
+majority-class,sentiment,test,mr,IndicSentiment,173,0.5028901734104047,0.5028901734104047,0.3346153846153846,2
+majority-class,sentiment,test,mr,MahaSent,2250,0.3333333333333333,0.3333333333333333,0.16666666666666666,3
+majority-class,sentiment,test,mr,IndicSentiment not flagged unsure,148,0.46621621621621623,0.46621621621621623,0.31797235023041476,2
+majority-class,intent,val,hi,all labelled rows,520,0.6673076923076923,0.6673076923076923,0.26682045367166474,3
+majority-class,intent,val,hi,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,val,hi,MASSIVE,347,1.0,1.0,1.0,1
+majority-class,intent,val,hi,IndicSentiment not flagged unsure,149,0.0,0.0,0.0,2
+majority-class,intent,val,bn,all labelled rows,173,0.0,0.0,0.0,2
+majority-class,intent,val,bn,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,val,bn,IndicSentiment not flagged unsure,149,0.0,0.0,0.0,2
+majority-class,intent,val,mr,all labelled rows,173,0.0,0.0,0.0,2
+majority-class,intent,val,mr,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,val,mr,IndicSentiment not flagged unsure,149,0.0,0.0,0.0,2
+majority-class,intent,test,hi,all labelled rows,1717,0.8992428654630169,0.8992428654630169,0.3156495962383727,3
+majority-class,intent,test,hi,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,test,hi,IndicQA,1544,1.0,1.0,1.0,1
+majority-class,intent,test,hi,IndicSentiment not flagged unsure,148,0.0,0.0,0.0,2
+majority-class,intent,test,bn,all labelled rows,1935,0.9105943152454781,0.9105943152454781,0.31773510053196286,3
+majority-class,intent,test,bn,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,test,bn,IndicQA,1762,1.0,1.0,1.0,1
+majority-class,intent,test,bn,IndicSentiment not flagged unsure,148,0.0,0.0,0.0,2
+majority-class,intent,test,mr,all labelled rows,1773,0.9024252679075014,0.9024252679075014,0.3162367822907402,3
+majority-class,intent,test,mr,IndicSentiment,173,0.0,0.0,0.0,2
+majority-class,intent,test,mr,IndicQA,1600,1.0,1.0,1.0,1
+majority-class,intent,test,mr,IndicSentiment not flagged unsure,148,0.0,0.0,0.0,2
+xlm-roberta-base,sentiment,val,hi,all labelled rows,497,0.5412474849094567,0.5412474849094567,0.522684405686083,3
+xlm-roberta-base,sentiment,val,hi,IndicSentiment,173,0.9132947976878613,0.9132947976878613,0.9132832080200501,2
+xlm-roberta-base,sentiment,val,hi,UMSAB,324,0.3425925925925926,0.3425925925925926,0.3408801020408163,3
+xlm-roberta-base,sentiment,val,hi,IndicSentiment not flagged unsure,149,0.9060402684563759,0.9060402684563759,0.9058324304803178,2
+xlm-roberta-base,sentiment,val,bn,all labelled rows,173,0.8554913294797688,0.8554913294797688,0.8834390817708705,2
+xlm-roberta-base,sentiment,val,bn,IndicSentiment,173,0.8554913294797688,0.8554913294797688,0.8834390817708705,2
+xlm-roberta-base,sentiment,val,bn,IndicSentiment not flagged unsure,149,0.8590604026845637,0.8590604026845637,0.8851137345234668,2
+xlm-roberta-base,sentiment,val,mr,all labelled rows,173,0.8497109826589595,0.8497109826589595,0.8497059609730018,2
+xlm-roberta-base,sentiment,val,mr,IndicSentiment,173,0.8497109826589595,0.8497109826589595,0.8497059609730018,2
+xlm-roberta-base,sentiment,val,mr,IndicSentiment not flagged unsure,149,0.8590604026845637,0.8590604026845637,0.859035004730369,2
+xlm-roberta-base,sentiment,test,hi,all labelled rows,1041,0.5024015369836695,0.5024015369836695,0.501941997389555,3
+xlm-roberta-base,sentiment,test,hi,IndicSentiment,173,0.9017341040462428,0.9017341040462428,0.9017209690893901,2
+xlm-roberta-base,sentiment,test,hi,UMSAB,868,0.4228110599078341,0.4228110599078341,0.41811773765249516,3
+xlm-roberta-base,sentiment,test,hi,IndicSentiment not flagged unsure,148,0.9121621621621622,0.9121621621621622,0.9116742413808934,2
+xlm-roberta-base,sentiment,test,bn,all labelled rows,1742,0.4661308840413318,0.4661308840413318,0.3602976266920827,3
+xlm-roberta-base,sentiment,test,bn,IndicSentiment,173,0.838150289017341,0.838150289017341,0.8761501387468964,2
+xlm-roberta-base,sentiment,test,bn,SentNoB,1569,0.4251115360101976,0.4251115360101976,0.3213451534697699,3
+xlm-roberta-base,sentiment,test,bn,IndicSentiment not flagged unsure,148,0.831081081081081,0.831081081081081,0.8656575212866604,2
+xlm-roberta-base,sentiment,test,mr,all labelled rows,2423,0.5447791993396616,0.5447791993396616,0.43521205557610726,3
+xlm-roberta-base,sentiment,test,mr,IndicSentiment,173,0.8323699421965318,0.8323699421965318,0.83645730942616,2
+xlm-roberta-base,sentiment,test,mr,MahaSent,2250,0.5226666666666666,0.5226666666666666,0.42313606879021787,3
+xlm-roberta-base,sentiment,test,mr,IndicSentiment not flagged unsure,148,0.831081081081081,0.831081081081081,0.8367970377227494,2
+xlm-roberta-base,intent,val,hi,all labelled rows,520,0.9615384615384616,0.9615384615384616,0.7908268592793496,3
+xlm-roberta-base,intent,val,hi,IndicSentiment,173,0.8901734104046243,0.8901734104046243,0.6954550139132227,2
+xlm-roberta-base,intent,val,hi,MASSIVE,347,0.9971181556195965,0.9971181556195965,0.9985569985569985,1
+xlm-roberta-base,intent,val,hi,IndicSentiment not flagged unsure,149,0.9463087248322147,0.9463087248322147,0.7715298885511651,2
+xlm-roberta-base,intent,val,bn,all labelled rows,173,0.7283236994219653,0.7283236994219653,0.6080938416422288,2
+xlm-roberta-base,intent,val,bn,IndicSentiment,173,0.7283236994219653,0.7283236994219653,0.6080938416422288,2
+xlm-roberta-base,intent,val,bn,IndicSentiment not flagged unsure,149,0.7516778523489933,0.7516778523489933,0.5578737680855526,2
+xlm-roberta-base,intent,val,mr,all labelled rows,173,0.8439306358381503,0.8439306358381503,0.6661255411255411,2
+xlm-roberta-base,intent,val,mr,IndicSentiment,173,0.8439306358381503,0.8439306358381503,0.6661255411255411,2
+xlm-roberta-base,intent,val,mr,IndicSentiment not flagged unsure,149,0.8993288590604027,0.8993288590604027,0.6953405017921147,2
+xlm-roberta-base,intent,test,hi,all labelled rows,1717,0.9644729178800233,0.9644729178800233,0.7143739979750422,3
+xlm-roberta-base,intent,test,hi,IndicSentiment,173,0.8901734104046243,0.8901734104046243,0.6980248047772164,2
+xlm-roberta-base,intent,test,hi,IndicQA,1544,0.9727979274611399,0.9727979274611399,0.9862114248194354,1
+xlm-roberta-base,intent,test,hi,IndicSentiment not flagged unsure,148,0.9256756756756757,0.9256756756756757,0.6137603795966785,2
+xlm-roberta-base,intent,test,bn,all labelled rows,1935,0.917312661498708,0.917312661498708,0.6320411398613204,3
+xlm-roberta-base,intent,test,bn,IndicSentiment,173,0.7283236994219653,0.7283236994219653,0.5785565096310049,2
+xlm-roberta-base,intent,test,bn,IndicQA,1762,0.9358683314415437,0.9358683314415437,0.9668718850776898,1
+xlm-roberta-base,intent,test,bn,IndicSentiment not flagged unsure,148,0.777027027027027,0.777027027027027,0.543402225755167,2
+xlm-roberta-base,intent,test,mr,all labelled rows,1773,0.9435984207557812,0.9435984207557812,0.6627622937816248,3
+xlm-roberta-base,intent,test,mr,IndicSentiment,173,0.9017341040462428,0.9017341040462428,0.675,2
+xlm-roberta-base,intent,test,mr,IndicQA,1600,0.948125,0.948125,0.9733718318896375,1
+xlm-roberta-base,intent,test,mr,IndicSentiment not flagged unsure,148,0.9324324324324325,0.9324324324324325,0.625251509054326,2
