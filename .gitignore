@@ -16,3 +16,7 @@ venv/
 
 # Secrets
 .env
+
+# Extended data and cached embeddings (generated locally)
+Week_2/data/week2_dataset_three_class.csv
+Week_2/outputs/three_class/*.npz
