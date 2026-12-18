@@ -1,28 +1,18 @@
-
-# Ignore generated datasets
-Week_1/data/
-
-# Python
+# Local Python and Jupyter files
 __pycache__/
 *.pyc
 .venv/
 venv/
-
-# Jupyter
 .ipynb_checkpoints/
-
-# macOS
 .DS_Store
-
-# Secrets
 .env
 
-# Extended data and cached embeddings (generated locally)
-Week_2/data/week2_dataset_three_class.csv
-Week_2/outputs/three_class/*.npz
+# Source data, generated text and embedding caches
+Week_1/data/
+Week_2/data/week2_dataset*.csv
+Week_2/outputs/**/*.npz
 
-Week_2/outputs/hindi_sentiment/*.npz
-
-# Week 3 local training files and example-level outputs
+# Local pilot and model files
+Week_2/three_class/
 Week_3/results/
 Week_3/outputs/local/

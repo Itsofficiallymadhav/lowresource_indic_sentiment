@@ -1,5 +1,6 @@
 {
   "model": "xlm-roberta-base",
+  "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
   "train_languages": [
     "hi"
   ],
@@ -14,7 +15,7 @@
     "xlm-roberta-base | sentiment": {
       "C": 0.01,
       "class_weight": "balanced",
-      "validation_macro_f1": 0.5227
+      "validation_macro_f1": 0.5111
     },
     "xlm-roberta-base | intent": {
       "C": 0.01,
@@ -37,15 +38,15 @@
       "2": "Inquiry"
     }
   },
-  "dataset_rows": 17425,
-  "dataset_sha256": "4f543f6a21b561f502106f8026ced59333e91d5b6969453370e80ecefd7ddcad",
+  "dataset_rows": 17417,
+  "dataset_sha256": "f53a22328a19fcefa9e96b936c5de0f1b7d611207543465e5b0be989438138cf",
   "versions": {
     "python": "3.10.19",
-    "numpy": "2.2.6",
+    "numpy": "2.0.2",
     "pandas": "2.3.3",
-    "scikit_learn": "1.7.2",
-    "torch": "2.14.1",
-    "transformers": "5.20.2"
+    "scikit_learn": "1.6.1",
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
   },
-  "device": "mps"
+  "device": "cpu"
 }

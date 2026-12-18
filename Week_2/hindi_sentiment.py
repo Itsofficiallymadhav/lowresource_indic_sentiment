@@ -31,6 +31,10 @@ if not archive.exists():
         raise ValueError("Expected the IIT Patna product reviews ZIP from Kaggle")
     archive.write_bytes(response.content)
 
+expected_sha = "490aa7948c219904a46a55eba8a53a7cb54fdf955317d70444ff42915deacd39"
+if hashlib.sha256(archive.read_bytes()).hexdigest() != expected_sha:
+    raise ValueError("The IIT Patna archive has changed. Check the source before rerunning.")
+
 def text_key(text):
     text = unicodedata.normalize("NFKC", text).casefold()
     return "".join(c for c in text if unicodedata.category(c)[0] in "LMN")
@@ -68,15 +72,15 @@ extra = extra[keep].drop_duplicates("key").reset_index(drop=True)
 texts = extra.text.tolist()
 key = hashlib.sha256(json.dumps(texts, ensure_ascii=False).encode()).hexdigest()
 cache_path = out / "iitp_vectors.npz"
+vectors = None
 if cache_path.exists():
     with np.load(cache_path) as cache:
-        if str(cache["key"]) != key:
-            raise ValueError("IITP inputs changed. Move the old vector cache before rerunning.")
-        vectors = cache["vectors"]
-else:
+        if str(cache["key"]) == key and "revision" in cache and str(cache["revision"]) == settings["revision"]:
+            vectors = cache["vectors"]
+if vectors is None:
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-    tokenizer = AutoTokenizer.from_pretrained("xlm-roberta-base")
-    encoder = AutoModel.from_pretrained("xlm-roberta-base").to(device).eval()
+    tokenizer = AutoTokenizer.from_pretrained(settings["model"], revision=settings["revision"])
+    encoder = AutoModel.from_pretrained(settings["model"], revision=settings["revision"]).to(device).eval()
     order = np.argsort([len(ids) for ids in tokenizer(texts)["input_ids"]])
     vectors = np.empty((len(texts), 768), dtype=np.float32)
     with torch.inference_mode():
@@ -90,7 +94,7 @@ else:
             if start % 512 == 0:
                 print(device, min(start+32, len(texts)), "of", len(texts), flush=True)
     assert np.isfinite(vectors).all()
-    np.savez(cache_path, key=key, vectors=vectors)
+    np.savez(cache_path, key=key, vectors=vectors, revision=settings["revision"])
 
 # Compare both training sets using the same settings as the Week 2 sentiment model.
 assert vectors.shape == (len(extra), 768) and np.isfinite(vectors).all()
@@ -139,6 +143,7 @@ scores = pd.DataFrame(results)
 scores.to_csv(out / "comparison.csv", index=False)
 info = dict(url=url, archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
             original_sha256=settings["dataset_sha256"], encoder=settings["model"], max_tokens=128,
+            revision=settings["revision"],
             seed=settings["seed"], C=params["C"], class_weight=params["class_weight"],
             counts=pd.crosstab(extra.part, extra.label).to_dict("index"),
             versions={pkg: version(pkg) for pkg in ["numpy","pandas","scikit-learn","torch","transformers"]})

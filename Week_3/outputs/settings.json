@@ -1,7 +1,7 @@
 {
   "model": "xlm-roberta-base",
   "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
-  "dataset_sha256": "4f543f6a21b561f502106f8026ced59333e91d5b6969453370e80ecefd7ddcad",
+  "dataset_sha256": "f53a22328a19fcefa9e96b936c5de0f1b7d611207543465e5b0be989438138cf",
   "labels": {
     "sentiment": [
       "Negative",
@@ -29,14 +29,14 @@
   "transformers": "4.57.6",
   "train_counts": [
     [
-      1013,
-      1017,
-      611
+      1012,
+      1015,
+      607
     ],
     [
       691,
       31,
-      1870
+      1869
     ]
   ],
   "masked_unsure": true,
