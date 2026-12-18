@@ -56,6 +56,10 @@ pip install pandas datasets transformers indic-nlp-library
 
 ## Week 2 — Dataset Preparation and Baseline Classifier
 
+The original binary results are documented below. The updated [data preparation notebook](Week_2/Week2_A_DataPrep.ipynb) also builds a 17,425-row dataset with Neutral sentiment and Inquiry intent. The [baseline notebook](Week_2/Week2_B_Baseline.ipynb) saves the three-class results in `Week_2/outputs/three_class/`. The separate IIT Patna review experiment is in `Week_2/outputs/hindi_sentiment/`.
+
+### Original binary experiment
+
 Week 2 links the three languages through a shared review key, builds a fixed train/validation/test split, adds intent labels, and trains a first baseline: a frozen multilingual encoder with simple classifiers on top. The encoder is not fine-tuned.
 
 ### Covered
@@ -105,10 +109,14 @@ Sentiment transfers well from Hindi to Bengali and Marathi. Intent does not yet:
 * Intent labels are silver labels, not human-verified, and Factual is rare (8.2% of reviews)
 * Only Hindi is used for training, and the encoder is not fine-tuned
 
-
 ### Setup for Week 2
 
-```bash
-pip install -r requirements.txt
-```
+Run Week 1 first, then run the Week 2 data preparation and baseline notebooks in order. The [Week 3 setup](Week_3/README.md) lists the model and evaluation packages. The extra Hindi review experiment also uses `requests`.
 
+## Week 3 — Joint sentiment and intent classification
+
+[Week 3](Week_3/README.md) uses the three-class split from Week 2. The [training notebook](Week_3/Week3_A_Training.ipynb) fine-tunes the last XLM-R layer with a separate head for each task. The [evaluation notebook](Week_3/Week3_B_Evaluation.ipynb) compares weighted and unweighted intent training across three seeds, with per-language metrics, confidence plots and error analysis.
+
+The [sentiment experiment](Week_3/Week3_C_Sentiment.ipynb) tests LoRA on the same Hindi reviews as the weighted Week 2 classifier. It keeps the frozen sentiment classifier and uses the Week 3 intent checkpoint for predictions.
+
+[Transfer experiments](Week_3/Week3_D_Transfer.ipynb) compare two-layer LoRA, Samanantar alignment and a Bengali classifier trained with 300 examples. See [prediction instructions](Week_3/README.md#predicting-from-python) for the batched predictor.

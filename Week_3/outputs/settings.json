@@ -1,0 +1,45 @@
+{
+  "model": "xlm-roberta-base",
+  "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+  "dataset_sha256": "4f543f6a21b561f502106f8026ced59333e91d5b6969453370e80ecefd7ddcad",
+  "labels": {
+    "sentiment": [
+      "Negative",
+      "Positive",
+      "Neutral"
+    ],
+    "intent": [
+      "Opinion",
+      "Factual",
+      "Inquiry"
+    ]
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "layers_trained": 1,
+  "max_length": 128,
+  "batch_size": 32,
+  "epochs": 5,
+  "patience": 2,
+  "device": "cpu",
+  "torch": "2.8.0",
+  "transformers": "4.57.6",
+  "train_counts": [
+    [
+      1013,
+      1017,
+      611
+    ],
+    [
+      691,
+      31,
+      1870
+    ]
+  ],
+  "masked_unsure": true,
+  "encoder_lr": 2e-05,
+  "head_lr": 0.0005
+}

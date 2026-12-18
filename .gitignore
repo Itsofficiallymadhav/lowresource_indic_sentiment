@@ -22,3 +22,7 @@ Week_2/data/week2_dataset_three_class.csv
 Week_2/outputs/three_class/*.npz
 
 Week_2/outputs/hindi_sentiment/*.npz
+
+# Week 3 local training files and example-level outputs
+Week_3/results/
+Week_3/outputs/local/
