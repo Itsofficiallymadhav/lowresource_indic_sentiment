@@ -2,6 +2,8 @@
 
 I trained on Hindi and evaluated on Hindi, Bengali and Marathi. The two tasks are sentiment (Negative, Positive, Neutral) and intent (Opinion, Factual, Inquiry). A separate supervised experiment uses 300 Bengali training labels and 300 development labels.
 
+The [final notebook](Week_4/Week4_Final.ipynb) trains all 12 layers of XLM-R. The [Week 4 report](Reports/Week4_Report.pdf) covers the final evaluation and error analysis. The [Week 3 report](Reports/Week3_Report.pdf) covers the last-layer, LoRA and alignment experiments.
+
 The [dataset summary](Week_2/data/dataset_summary.csv) shows the current data by source, language, split and class. The [Week 3 comparison](Week_3/outputs/comparison.csv) gives the mean and standard deviation across three seeds. The [Week 1 report](Reports/Week1_Report.pdf) and [Week 2 report](Reports/Week2_Report.pdf) cover the earlier work, including the original binary baseline.
 
 ## Setup
@@ -15,7 +17,7 @@ python -m pip install -r requirements.txt
 python -m ipykernel install --user --name indic-nlu --display-name "Python (Indic NLU)"
 ```
 
-Select **Python (Indic NLU)** in VS Code or Jupyter. Run each notebook from top to bottom in a fresh kernel, starting with Week 1, then Week 2 A and B, then Week 3 A through D. You can start from the repository root or the corresponding week folder. The first run needs internet access for the datasets and XLM-R weights. Keep several GB free for local files.
+Select **Python (Indic NLU)** in VS Code or Jupyter. Run each notebook from top to bottom in a fresh kernel. For all experiments, run Week 1, Week 2 A and B, Week 3 A through D and Week 4 in order. For the final experiment you can skip Week 3 and use its saved settings and scores. You can start from the repository root or the corresponding week folder. The first run needs internet access for the datasets and XLM-R weights. Keep several GB free for local files.
 
 If a restricted environment blocks PyTorch shared memory during Samanantar streaming, run `%env USE_TORCH=0` before the first import in Week 1. Restart the kernel before Week 2 so PyTorch is available for training.
 
@@ -40,7 +42,7 @@ I normalised whitespace and digits, removed URLs, email addresses and mentions, 
 
 ### Current dataset
 
-Week 2 A builds `Week_2/data/week2_dataset_three_class.csv` locally. Both weeks use this same file. Git tracks the two inputs and [dataset_summary.csv](Week_2/data/dataset_summary.csv). The generated review text, embedding caches and model checkpoints stay local.
+Week 2 A builds `Week_2/data/week2_dataset_three_class.csv` locally. Weeks 2, 3 and 4 use this same file. Git tracks the two inputs and [dataset_summary.csv](Week_2/data/dataset_summary.csv). The generated review text, embedding caches and model checkpoints stay local.
 
 | Source | Train | Validation | Test |
 |---|---:|---:|---:|
@@ -55,6 +57,8 @@ Week 2 A builds `Week_2/data/week2_dataset_three_class.csv` locally. Both weeks 
 Of 17,448 candidate rows, 17,417 remain after conflict and duplicate checks. An extra check for punctuation and spacing variants removed seven UMSAB and one MASSIVE training rows that matched held-out examples. It preserves symbols such as emoji. Translations of each review stay together.
 
 Only IndicSentiment has both labels. Questions have no sentiment annotation, and the extra sentiment datasets have no intent annotation. Each task skips missing labels. Neutral always requires an explicit sentiment label.
+
+IndicSentiment provides official validation and test sets. This project combines them and creates its own grouped train, validation and test split. Of the official test reviews, 700 review IDs appear in our Hindi training split. Their Bengali and Marathi translations are kept out of our evaluation split. The results on IndicSentiment therefore measure transfer on our custom split and cannot be submitted as official IndicXTREME benchmark scores.
 
 ### Original binary experiment
 
@@ -150,6 +154,65 @@ The predictor shares the first eleven layers, batches similar lengths and proces
 
 ### Reproducing the results
 
-[Week 3 outputs](Week_3/outputs) include training history, settings, scores, calibration and the transfer experiments. The three-class settings store the dataset SHA-256 and XLM-R revision. If the data changes, rerun Week 2 A and B, then Week 3 A through D. The local caches, predictions, error examples and checkpoints in `Week_3/outputs/local/` stay out of Git.
+[Week 3 outputs](Week_3/outputs) include training history, settings, scores, calibration and the transfer experiments. The three-class settings store the dataset SHA-256 and XLM-R revision. If the data changes, rerun Week 2 A and B, Week 3 A through D and Week 4 in order. The local caches, predictions, error examples and checkpoints in `Week_3/outputs/local/` stay out of Git.
 
 The reported comparisons are exploratory. These test sets were inspected during development, including when choosing the language defaults. A deployment claim would need fresh evaluation with independently reviewed labels.
+
+## Week 4 — Full fine-tuning and final evaluation
+
+[Week4_Final.ipynb](Week_4/Week4_Final.ipynb) trains a shared XLM-R encoder and two classification heads on the same 4,503 Hindi training rows. The two heads predict sentiment and intent separately. I used 844 Hindi validation rows to select epoch 2 of 2 by mean macro-F1. I also fitted a separate softmax temperature for each task on its labelled validation rows.
+
+All 12 transformer layers were trainable. AdamW used a learning rate of 2e-5 for the encoder, 5e-4 for the heads and 10% warmup. I accumulated gradients over two batches of 32. The recorded run used seed 42 and float32 on CPU. The CUDA mixed-precision path was not tested here.
+
+### Test results
+
+| Task | Language | Rows | Accuracy | Micro-F1 | Frozen macro-F1 | Full macro-F1 |
+|---|---|---:|---:|---:|---:|---:|
+| Sentiment | Hindi | 1,041 | 0.4659 | 0.4659 | 0.5062 | 0.4563 |
+| Sentiment | Bengali | 1,742 | 0.5545 | 0.5545 | 0.3603 | 0.4644 |
+| Sentiment | Marathi | 2,423 | 0.5477 | 0.5477 | 0.4340 | 0.4567 |
+| Intent | Hindi | 1,717 | 0.9476 | 0.9476 | 0.7144 | 0.6648 |
+| Intent | Bengali | 1,935 | 0.9152 | 0.9152 | 0.6317 | 0.6120 |
+| Intent | Marathi | 1,773 | 0.9408 | 0.9408 | 0.6596 | 0.6282 |
+
+Full fine-tuning raised sentiment macro-F1 over the frozen baseline in Bengali (0.3603 to 0.4644) and Marathi (0.4340 to 0.4567). Hindi sentiment and all three intent scores declined. Of 1,935 Bengali intent examples, 1,762 were questions. Accuracy reached 91.5% while Factual precision was 9.8% (6 of 61 predictions).
+
+The [source breakdown](Week_4/outputs/metrics.csv) includes confidence calibration before and after temperature scaling. The [per-class table](Week_4/outputs/per_class.csv) gives precision, recall, F1 and predicted counts. The [paired analysis](Week_4/outputs/paired_transfer.csv) compares the same 173 translated reviews in each language, with bootstrap intervals for the accuracy gaps.
+
+### Context from published work
+
+These are source-level scores. The full model uses Hindi training labels only, and the papers use different training data and evaluation protocols.
+
+| Dataset | Metric | Week 2 | Week 4 | Published reference |
+|---|---|---:|---:|---|
+| IndicSentiment (Bengali) | Accuracy | 82.1% | 90.8% | XLM-R 88.7%; IndicBERT + Samanantar 93.0% |
+| IndicSentiment (Marathi) | Accuracy | 84.4% | 89.6% | XLM-R 89.3%; IndicBERT + Samanantar 93.8% |
+| UMSAB (Hindi) | Macro-F1 | 42.0% | 30.7% | XLM-R 36.6%; XLM-T 40.3% (Hindi-only) |
+| SentNoB (Bengali) | Micro-F1 | 42.9% | 51.6% | mBERT 52.8%; n-gram model 64.6% (paper-reported F1) |
+| MahaSent (Marathi) | Accuracy | 52.0% | 52.1% | XLM-R 82.0% (Marathi training labels) |
+
+References:
+- [Doddapaneni et al., ACL 2023, IndicXTREME, Table 15](https://aclanthology.org/2023.acl-long.693.pdf)
+- [Barbieri et al., LREC 2022, XLM-T, Table 5](https://aclanthology.org/2022.lrec-1.27.pdf)
+- [Islam et al., Findings of EMNLP 2021, SentNoB, Table 3](https://aclanthology.org/2021.findings-emnlp.278.pdf)
+- [Joshi, WILDRE 2022, MahaCorpus and MahaBERT, Table 2](https://aclanthology.org/2022.wildre-1.17.pdf)
+
+The IndicSentiment paper trained on different data and retained the official test set. Our sample contains 173 held-out reviews in each language from our custom split. Our UMSAB and SentNoB tests also exclude a few rows after cleaning. SentNoB describes its evaluation metric as micro-F1, though its reported precision, recall and F1 values differ. These references provide context for our results, rather than a leaderboard comparison.
+
+### Does extra Hindi review data help?
+
+The original Hindi training set has 607 Neutral examples. All came from UMSAB and none contained Devanagari. On 521 separate IIT Patna product reviews the full model missed all 213 Neutral examples. I kept its encoder fixed and refitted the sentiment classifier with 4,172 additional training reviews. The [comparison of three heads](Week_4/outputs/sentiment_heads.csv) includes a refit without the added reviews.
+
+The revised classifier recognised 157 of 213 Neutral reviews (F1 0.7458). Marathi test macro-F1 rose from 0.4567 to 0.5977 and Bengali fell from 0.4644 to 0.4303. I kept the original classifier as the default because the revised classifier lowered the original Hindi validation score from 0.5436 to 0.5290. I tried this after seeing errors on the product test, so these results need confirmation on new data.
+
+### Reusing the model
+
+After one complete run, open the final notebook and run sections 1–3, then 5–6 to reload the local checkpoint, verify it and fit the two confidence temperatures. The function accepts cleaned texts and returns labels, confidence and probabilities for all six classes.
+
+```python
+classify(["यह किताब मुझे बहुत पसंद आई।", "ট্রেন কখন ছাড়বে?", "हा फोन वापरायला सोपा आहे."])
+```
+
+After running sections 11 and 12, use `classify(["इस फोन में दो सिम लगते हैं।"], review_head=review_head)` to try the optional product-review classifier. It changes only the sentiment prediction for that call.
+
+The weights, logits, example-level predictions and review queue stay in `Week_4/outputs/local/`. A new clone must train the model before making predictions. Allow about 1.1 GB for the Week 4 checkpoint alone. The [final report](Reports/Week4_Report.pdf) includes six confusion matrices, the tokenizer analysis and checks on uncertain Factual labels and Neutral sentiment in Hindi product reviews.

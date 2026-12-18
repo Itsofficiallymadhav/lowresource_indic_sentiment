@@ -1,0 +1,46 @@
+{
+  "dataset_sha256": "f53a22328a19fcefa9e96b936c5de0f1b7d611207543465e5b0be989438138cf",
+  "model": "xlm-roberta-base",
+  "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+  "seed": 42,
+  "epochs": 2,
+  "batch_size": 32,
+  "accumulate": 2,
+  "max_length": 128,
+  "encoder_lr": 2e-05,
+  "head_lr": 0.0005,
+  "precision": "float32",
+  "device": "cpu",
+  "train_rows": 4503,
+  "validation_rows": 844,
+  "test_rows": 10112,
+  "train_counts": [
+    [
+      1012,
+      1015,
+      607
+    ],
+    [
+      691,
+      31,
+      1869
+    ]
+  ],
+  "optimizer": "AdamW",
+  "warmup_fraction": 0.1,
+  "weight_decay": 0.01,
+  "best_epoch": 2,
+  "labels": {
+    "sentiment": [
+      "Negative",
+      "Positive",
+      "Neutral"
+    ],
+    "intent": [
+      "Opinion",
+      "Factual",
+      "Inquiry"
+    ]
+  },
+  "layers": 12
+}

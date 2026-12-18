@@ -16,3 +16,6 @@ Week_2/outputs/**/*.npz
 Week_2/three_class/
 Week_3/results/
 Week_3/outputs/local/
+
+# Full model and example-level predictions
+Week_4/outputs/local/
