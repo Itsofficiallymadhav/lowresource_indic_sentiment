@@ -2,9 +2,9 @@
 
 In the original experiments I trained on Hindi and evaluated on Hindi, Bengali and Marathi. The two tasks are sentiment (Negative, Positive, Neutral) and intent (Opinion, Factual, Inquiry). A separate supervised experiment uses 300 Bengali training labels and 300 development labels.
 
-The [second half of Week 4](Week_4/Week4_Final.ipynb) tests native supervision, domain routing and a fixed budget of 540 labels. See the [latest results](#second-pass) for the revised models and a comparison with Week 4.
+[Week4_B_Optimisation.ipynb](Week_4/Week4_B_Optimisation.ipynb) compares training on Hindi alone with adding Bengali and Marathi labels. See the [latest results](#second-pass).
 
-The [Week 4 notebook](Week_4/Week4_Final.ipynb) trains all 12 layers of XLM-R. The [Week 4 report](Reports/Week4_Report.pdf) covers the final evaluation and error analysis. The [Week 3 report](Reports/Week3_Report.pdf) covers the last-layer, LoRA and alignment experiments.
+[Week4_A_FineTuning.ipynb](Week_4/Week4_A_FineTuning.ipynb) trains all 12 layers of XLM-R. The [Week 4 report](Reports/Week4_Report.pdf) covers the final evaluation and error analysis. The [Week 3 report](Reports/Week3_Report.pdf) covers the last-layer, LoRA and alignment experiments.
 
 The [dataset summary](Week_2/data/dataset_summary.csv) shows the current data by source, language, split and class. The [Week 3 comparison](Week_3/outputs/comparison.csv) gives the mean and standard deviation across three seeds. The [Week 1 report](Reports/Week1_Report.pdf) and [Week 2 report](Reports/Week2_Report.pdf) cover the earlier work, including the original binary baseline.
 
@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 python -m ipykernel install --user --name indic-nlu --display-name "Python (Indic NLU)"
 ```
 
-Select **Python (Indic NLU)** in VS Code or Jupyter. Run each notebook from top to bottom in a fresh kernel. For all experiments, run Week 1, Week 2 A and B, Week 3 A through D and Week 4 in order. For the final experiment you can skip Week 3 and use its saved settings and scores. You can start from the repository root or the corresponding week folder. The first run needs internet access for the datasets and XLM-R weights. Keep several GB free for local files.
+Select **Python (Indic NLU)** in VS Code or Jupyter. Run each notebook from top to bottom in a fresh kernel. For all experiments, run Week 1, Week 2 A and B, Week 3 A through D and Week 4 A and B in order. For the final experiment you can skip Week 3 and use its saved settings and scores. You can start from the repository root or the corresponding week folder. The first run needs internet access for the datasets and XLM-R weights. Keep several GB free for local files.
 
 If a restricted environment blocks PyTorch shared memory during Samanantar streaming, run `%env USE_TORCH=0` before the first import in Week 1. Restart the kernel before Week 2 so PyTorch is available for training.
 
@@ -160,9 +160,9 @@ The predictor shares the first eleven layers, batches similar lengths and proces
 
 The reported comparisons are exploratory. These test sets were inspected during development, including when choosing the language defaults. A deployment claim would need fresh evaluation with independently reviewed labels.
 
-## Week 4 — Full fine-tuning and final evaluation
+## Week 4 A — Fine-tuning and evaluation
 
-[Week4_Final.ipynb](Week_4/Week4_Final.ipynb) trains a shared XLM-R encoder and two classification heads on the same 4,503 Hindi training rows. The two heads predict sentiment and intent separately. I used 844 Hindi validation rows to select epoch 2 of 2 by mean macro-F1. I also fitted a separate softmax temperature for each task on its labelled validation rows.
+[Week4_A_FineTuning.ipynb](Week_4/Week4_A_FineTuning.ipynb) trains a shared XLM-R encoder and two classification heads on the same 4,503 Hindi training rows. The two heads predict sentiment and intent separately. I used 844 Hindi validation rows to select epoch 2 of 2 by mean macro-F1. I also fitted a separate softmax temperature for each task on its labelled validation rows.
 
 All 12 transformer layers were trainable. AdamW used a learning rate of 2e-5 for the encoder, 5e-4 for the heads and 10% warmup. I accumulated gradients over two batches of 32. The recorded run used seed 42 and float32 on CPU. The CUDA mixed-precision path was not tested here.
 
@@ -209,19 +209,19 @@ The revised classifier recognised 157 of 213 Neutral reviews (F1 0.7458). Marath
 
 ### Reusing the model
 
-After one complete run, open the final notebook and run sections 1–3, then 5–6 to reload the local checkpoint, verify it and fit the two confidence temperatures. The function accepts cleaned texts and returns labels, confidence and probabilities for all six classes.
+Run Week 4 A to load the saved checkpoint or train one if needed. Set `retrain = True` to train again.
 
 ```python
 classify(["यह किताब मुझे बहुत पसंद आई।", "ট্রেন কখন ছাড়বে?", "हा फोन वापरायला सोपा आहे."])
 ```
 
-After running sections 11 and 12, use `classify(["इस फोन में दो सिम लगते हैं।"], review_head=review_head)` to try the optional product-review classifier. It changes only the sentiment prediction for that call.
+For product reviews, use `classify(["इस फोन में दो सिम लगते हैं।"], review_head=review_head)` to change only the sentiment prediction.
 
 The weights, logits, example-level predictions and review queue stay in `Week_4/outputs/local/`. A new clone must train the model before making predictions. Allow about 1.1 GB for the Week 4 checkpoint alone. The [final report](Reports/Week4_Report.pdf) includes six confusion matrices, the tokenizer analysis and checks on uncertain Factual labels and Neutral sentiment in Hindi product reviews.
 
-## Week 4 — Supervised adaptation (sections 13–19)
+## Week 4 B — Optimisation
 
-The first pass of the [Week 4 notebook](Week_4/Week4_Final.ipynb) compares the same held-out rows before and after adding native sentiment data, parallel reviews and a classifier that routes texts to review or social-media models. Week 4 used only Hindi labels. The extension adds supervised training in Bengali and Marathi, so the changes below reflect the whole system, including the extra labels.
+[Week4_B_Optimisation.ipynb](Week_4/Week4_B_Optimisation.ipynb) adds Bengali and Marathi training examples and separate classifiers for reviews and social media. Both passes use the same test rows as Week 4 A. The gains reflect changes in both training data and models.
 
 | Task | Language | Test rows | Hindi-only macro-F1 | First-pass macro-F1 | Change in points (95% interval) |
 |---|---|---:|---:|---:|---:|
@@ -232,28 +232,29 @@ The first pass of the [Week 4 notebook](Week_4/Week4_Final.ipynb) compares the s
 | Intent | Bengali | 1,935 | 0.6120 | 0.6115 | −0.1 [−3.3, 3.2] |
 | Intent | Marathi | 1,773 | 0.6282 | 0.6185 | −1.0 [−8.2, 5.3] |
 
-The [paired intervals](Week_4/outputs/adaptation/paired_results.csv) use 5,000 bootstrap samples per task and language. They reflect test-row variation for fitted models. Previous development used these test sets. I also reserved 600 balanced examples per language from newly introduced training sources and 450 more from validation sources. The [sentiment results](Week_4/outputs/adaptation/final_metrics.csv) include both reserves. No confidence threshold removes rows from the main scores.
+The [paired intervals](Week_4/outputs/paired_results.csv) use 5,000 bootstrap samples per task and language. They reflect test-row variation for fitted models. Previous development used these test sets. I also reserved 600 balanced examples per language from newly introduced training sources and 450 more from validation sources. The [sentiment results](Week_4/outputs/final_metrics.csv) include both reserves. No confidence threshold removes rows from the main scores.
 
 ### What changed the results?
 
-- **Domain and script.** The original Hindi Neutral training rows came entirely from UMSAB. I added [SentiMix](https://aclanthology.org/2020.semeval-1.100/), SentNoB and MahaSent training data, then tested word and character n-grams, XLM-R and [XLM-T](https://aclanthology.org/2022.lrec-1.27/). The final ensemble used the tuned XLM-T layer only for Hindi. The [validation weights](Week_4/outputs/adaptation/final_validation.csv) show exactly which components contributed. In the original three-class social-media tests, macro-F1 reached 0.5333 on UMSAB, 0.6226 on SentNoB and 0.8155 on MahaSent. The corresponding Marathi accuracy was 81.6%, close to the 82.0% published XLM-R reference above. Training data and preprocessing differ.
-- **Cost of validation.** With [540 labels per language](Week_4/outputs/adaptation/allocation.csv), moving from 90 training and 450 validation labels to 450 training and 90 validation labels raised mean held-out macro-F1 in all three languages. Three-fold calibration with all 540 examples gave the highest mean in Bengali and Marathi. Hindi favored 450/90. These estimates use three random draws and a shared Hindi prior.
-- **Translation consistency.** Giving each group of translated reviews one total unit of weight worked well. A penalty of 0.1 raised agreement with Hindi for both target languages but lowered IIT Patna macro-F1 from 0.705 to 0.684. [Validation](Week_4/outputs/adaptation/parallel_validation.csv) selected zero penalty. See the [ablation](Week_4/outputs/adaptation/parallel_metrics.csv).
-- **Intent.** Hindi improved. The Bengali and Marathi intervals include zero. There are only 13 silver Factual examples per language in the test set. See the [class breakdown](Week_4/outputs/adaptation/per_class.csv). In a separate [MASSIVE](https://www.amazon.science/code-and-datasets/massive) test restricted to questions and commands, the two-way classifier scored 0.9530 in Hindi and 0.9353 in Bengali. These scores describe assistant-mode inputs only.
+- **Domain and script.** The original Hindi Neutral training rows came entirely from UMSAB. I added [SentiMix](https://aclanthology.org/2020.semeval-1.100/), SentNoB and MahaSent training data, then tested word and character n-grams, XLM-R and [XLM-T](https://aclanthology.org/2022.lrec-1.27/). The final ensemble used the tuned XLM-T layer only for Hindi. The [validation weights](Week_4/outputs/final_validation.csv) show exactly which components contributed. In the original three-class social-media tests, macro-F1 reached 0.5333 on UMSAB, 0.6226 on SentNoB and 0.8155 on MahaSent. The corresponding Marathi accuracy was 81.6%, close to the 82.0% published XLM-R reference above. Training data and preprocessing differ.
+- **Cost of validation.** With [540 labels per language](Week_4/outputs/allocation.csv), moving from 90 training and 450 validation labels to 450 training and 90 validation labels raised mean held-out macro-F1 in all three languages. Three-fold calibration with all 540 examples gave the highest mean in Bengali and Marathi. Hindi favored 450/90. These estimates use three random draws and a shared Hindi prior.
+- **Translation consistency.** Giving each group of translated reviews one total unit of weight worked well. A penalty of 0.1 raised agreement with Hindi for both target languages but lowered IIT Patna macro-F1 from 0.705 to 0.684. [Validation](Week_4/outputs/parallel_validation.csv) selected zero penalty. See the [ablation](Week_4/outputs/parallel_metrics.csv).
+- **Intent.** Hindi improved. The Bengali and Marathi intervals include zero. There are only 13 silver Factual examples per language in the test set. See the [class breakdown](Week_4/outputs/first_per_class.csv). In a separate [MASSIVE](https://www.amazon.science/code-and-datasets/massive) test restricted to questions and commands, the two-way classifier scored 0.9530 in Hindi and 0.9353 in Bengali. These scores describe assistant-mode inputs only.
 
-The [punctuation experiment](Week_4/outputs/adaptation/punctuation_probe.csv) shows why intent needs a more varied test set. A question-mark rule with the same review classifier scored 0.792–0.814 across languages. After removing question marks, it fell to 0.097–0.105. The learned classifier scored 0.601–0.766 after removal. I kept the rule as a diagnostic only.
+The [punctuation experiment](Week_4/outputs/punctuation_probe.csv) shows why intent needs a more varied test set. A question-mark rule with the same review classifier scored 0.792–0.814 across languages. After removing question marks, it fell to 0.097–0.105. The learned classifier scored 0.601–0.766 after removal. I kept the rule as a diagnostic only.
 
 The research contribution is the controlled comparison of label allocation, translation agreement and source effects. Both [consistency regularization](https://aclanthology.org/2021.acl-long.264/) and [domain experts](https://dspace.mit.edu/entities/publication/453bf148-0799-40dc-a68b-ccf8c9b72016) have prior work. A stronger test would collect independently annotated Opinion, Factual and Inquiry examples from the same domains, including questions without punctuation.
 
 ### Reproduce or predict
 
-Open the [notebook](Week_4/Week4_Final.ipynb) to inspect the saved aggregate tables and plots. Sections 13–19 read the saved tables by default. To train both passes and verify the predictions, run sections 1–12 first, set `RUN_ADAPTATION = True` in section 13 and continue to the end. The [sentiment](Week_4/outputs/adaptation/sources.json) and [intent](Week_4/outputs/adaptation/intent_matched_sources.json) manifests pin source revisions and checksums. Allow several GB for local data and weights. Only load checkpoints you generated yourself.
+Week 4 B shows saved results by default. To train both passes, run Week 4 A first, then set `retrain = True` in Week 4 B and run all cells. The [sentiment](Week_4/outputs/sources.json) and [intent](Week_4/outputs/intent_matched_sources.json) files list source revisions and checksums.
 
-Run the second pass before using the default predictor. After training, pass cleaned text from one language at a time.
+After training, try these examples in Week 4 B.
 
-```bash
-python Week_4/models/predict.py --language mr "हा फोन वापरायला सोपा आहे."
-python Week_4/models/predict.py --language bn --assistant "আগামীকাল আবহাওয়া কেমন থাকবে?"
+```python
+classifier = IndicClassifier()
+classifier.predict(["हा फोन वापरायला सोपा आहे."], language="mr")
+classifier.predict(["আগামীকাল আবহাওয়া কেমন থাকবে?"], language="bn", assistant=True)
 ```
 
 The default returns both predictions, the selected domain and sentiment confidence. Sentiment on questions is unverified. Assistant mode returns only Inquiry or Action and supports Hindi and Bengali. The audit compares live predictions on 108 original texts and 24 assistant utterances with predictions from cached features and checks every paired label against Week 4.
@@ -273,6 +274,6 @@ For sentiment I trained linear classifiers and three neural networks per languag
 | Sentiment | Marathi | 0.4567 | 0.8215 | 0.8174 | 2,423 |
 | Intent | Marathi | 0.6282 | 0.6185 | 0.7660 | 1,773 |
 
-The [paired intervals](Week_4/outputs/adaptation/refined_paired_results.csv) compare the second pass with Week 4 and the first pass. The [class breakdown](Week_4/outputs/adaptation/refined_per_class.csv) and [validation choices](Week_4/outputs/adaptation/refined_sentiment_validation.csv) show where gains were limited. Earlier test errors informed this work, so the comparisons are exploratory. Questions and reviews still come from different sources.
+The [paired intervals](Week_4/outputs/refined_paired_results.csv) compare the second pass with Week 4 and the first pass. The [class breakdown](Week_4/outputs/refined_per_class.csv) and [validation choices](Week_4/outputs/refined_sentiment_validation.csv) show where gains were limited. Earlier test errors informed this work, so the comparisons are exploratory. Questions and reviews still come from different sources.
 
-The notebook runs [refinement](Week_4/models/refine.py) and the [audit](Week_4/models/audit.py) when training is enabled. Use `IndicClassifier(refined=False)` for the earlier model. The [source manifest](Week_4/outputs/adaptation/question_sources.json) records the first 16 MiB sampled from each training file of [L3Cube IndicSQuAD](https://huggingface.co/datasets/l3cube-pune/indic-squad), Endait et al. (2025), CC BY 4.0.
+Use `IndicClassifier(refined=False)` for the first pass. The [source manifest](Week_4/outputs/question_sources.json) records the first 16 MiB sampled from each training file of [L3Cube IndicSQuAD](https://huggingface.co/datasets/l3cube-pune/indic-squad), Endait et al. (2025), CC BY 4.0.
