@@ -1,98 +1,72 @@
 # Cross-Lingual Sentiment and Intent Alignment for Low-Resource Languages
 
-This project explores how sentiment and intent can be modelled across Indian languages, including low-resource ones, by preparing labelled and parallel text in a consistent way so that meaning can later be aligned across languages.
+I trained sentiment and intent classifiers on Hindi and evaluated them on Hindi, Bengali and Marathi. The three sentiment labels are Negative, Positive and Neutral. The intent labels are Opinion, Factual and Inquiry.
 
-The project uses IndicSentiment for labelled sentiment data,  Samanantar English–Indic parallel text for cross-lingual alignment. Text is cleaned for informal content (emojis, hashtags, URLs) and tokenized with the IndicNLP Library.
-
-The overall work is divided into weekly stages, progressing from dataset acquisition and preprocessing towards modelling and evaluation.
-
-## Week 1 — Data Curation and Preprocessing
-
-Week 1 establishes the data foundation of the project: acquiring the datasets, cleaning and tokenizing their text, validating it, and saving it in a consistent format. No models are loaded or trained in this stage.
-
-### Covered
-
-* Set up the workspace and environment (`datasets`, `transformers`, `indic-nlp-library`)
-* Loaded IndicSentiment (Hindi, Bengali, Marathi; validation and test splits) with the Hugging Face `datasets` loader
-* Loaded a small Samanantar sample of English–Indic sentence pairs (first 5,000 per language)
-* Explored columns, languages, splits, labels and missing values for each dataset
-* Cleaned the text: URLs, e-mails, mentions and HTML-like tags removed; hashtag words kept; emojis kept; Indic characters and ZWJ/ZWNJ preserved; digits normalized
-* Tokenized the cleaned text with IndicNLP and compared it with plain whitespace splitting
-* Checked data quality: missing and empty text, labels, duplicates, train/validation/test overlap, script/language sanity and sentence-pair checks
-* Saved the processed data as CSV files and reloaded them to verify
-
-### Datasets
-
-| Dataset | Type | Role |
-|---|---|---|
-| IndicSentiment | Labelled sentiment (hi, bn, mr) | Sentiment labels; only `validation` and `test` splits exist |
-| Samanantar | English–Indic parallel text, no labels | Cross-lingual alignment (small sample only) |
-| IndicCorpV2 | Monolingual text, no labels | Not used (very large) |
-
-### Notebook
-
-`Week1/Week1_CrossLingual_Preprocessing.ipynb`
-
-### Output
-
-The Week 1 pipeline turns three raw sources into cleaned, tokenized and validated CSV files in `Week1/data/processed/`:
-
-* `indic_sentiment_processed.csv` — `language, split, text_raw, text, label, tokens`
-* `samanantar_parallel_sample.csv` — `language, english_raw, indic_raw, english_text, indic_text`
-
-These files are created locally when the notebook runs and are not committed, because of the dataset licences.
-
-### Limitations
-
-* IndicSentiment has no train split, so sentiment training data has to come from another source.
-* The Samanantar sample contains only the first rows of each language and is not representative of the full corpus.
-
+The main experiment uses Hindi labels only. A separate Bengali experiment uses 300 training labels and 300 development labels. The [Week 1 report](Reports/Week1_Report.pdf) and [Week 2 report](Reports/Week2_Report.pdf) cover the earlier stages.
 
 ## Setup
 
+Run the notebooks in order from the repository root or from their respective week folders. The first run downloads the source datasets and XLM-R weights.
+
+The saved preprocessing run used Python 3.10 with the following packages.
+
 ```bash
-pip install pandas datasets transformers indic-nlp-library
+python -m pip install pandas==2.3.3 requests datasets==5.2.0 transformers==5.20.2 indic-nlp-library==0.92 ipykernel
 ```
+
+For Week 2 and Week 3, use a separate Python 3.10 kernel with the packages from the Week 3 CPU runs.
+
+```bash
+python -m pip install torch==2.8.0 transformers==4.57.6 sentencepiece numpy==2.0.2 pandas==2.3.3 scikit-learn==1.6.1 scipy==1.15.3 matplotlib==3.10.9 ipykernel requests
+```
+
+## Week 1 — Data Curation and Preprocessing
+
+[Week1_CrossLingual_Preprocessing.ipynb](Week_1/Week1_CrossLingual_Preprocessing.ipynb) cleans the text, checks labels and duplicates, and saves the following files locally in `Week_1/data/processed/`.
+
+| Source | File | Purpose |
+|---|---|---|
+| IndicSentiment | `indic_sentiment_processed.csv` | Parallel Hindi, Bengali and Marathi reviews with Positive and Negative sentiment |
+| Samanantar | `samanantar_parallel_sample.csv` | First 5,000 English–Indic pairs per language for alignment |
+| UMSAB, SentNoB and MahaSent | `supplementary_sentiment.csv` | Three-class sentiment data, including Neutral |
+| MASSIVE | `inquiry_candidates.csv` | Hindi examples for Inquiry training and validation |
+| IndicQA | `inquiry_eval.csv` | Questions for evaluation only |
+
+The notebook normalizes whitespace and digits, removes URLs, email addresses and mentions, and keeps emojis and hashtag words. It tokenizes the reviews with IndicNLP. IndicSentiment provides validation and test splits. For the project I created a separate review-level split in Week 2.
 
 ## Week 2 — Dataset Preparation and Baseline Classifier
 
-The original binary results are documented below. The updated [data preparation notebook](Week_2/Week2_A_DataPrep.ipynb) also builds a 17,425-row dataset with Neutral sentiment and Inquiry intent. The [baseline notebook](Week_2/Week2_B_Baseline.ipynb) saves the three-class results in `Week_2/outputs/three_class/`. The separate IIT Patna review experiment is in `Week_2/outputs/hindi_sentiment/`.
+### Data and notebooks
+
+1. [Week2_A_DataPrep.ipynb](Week_2/Week2_A_DataPrep.ipynb) reads the Week 1 CSVs and the two split and annotation files below. It keeps translations of a review together, removes conflicting labels and checks for text shared between splits.
+2. [Week2_B_Baseline.ipynb](Week_2/Week2_B_Baseline.ipynb) trains logistic regression on frozen XLM-R embeddings and saves [three-class metrics](Week_2/outputs/three_class/metrics.csv). Its last section runs [hindi_sentiment.py](Week_2/hindi_sentiment.py) for the separate [IIT Patna experiment](Week_2/outputs/hindi_sentiment/weighted_results.csv).
+
+| File in `Week_2/data/` | Role |
+|---|---|
+| [split_manifest.csv](Week_2/data/split_manifest.csv) | Required input with review IDs, English text for alignment checks, sentiment and split assignments |
+| [intent_labels.csv](Week_2/data/intent_labels.csv) | Required input with the review-level intent labels and uncertainty flags |
+| `week2_dataset.csv` | Original 3,456-row binary dataset. Notebook A regenerates it. |
+| `week2_dataset_three_class.csv` | Local 17,425-row dataset generated by Notebook A and used in Week 3 |
+
+Week 3 reads the three-class file directly from `Week_2/data/`. There is no separate copy under `Week_3/`. The older binary CSV and its vector cache are tracked in Git. The three-class CSV, new embeddings and checkpoints are generated locally.
+
+The three-class dataset combines six sources. Missing labels are intentional. For example, an IndicQA question has no sentiment annotation. Neutral is a separate sentiment class.
 
 ### Original binary experiment
 
-Week 2 links the three languages through a shared review key, builds a fixed train/validation/test split, adds intent labels, and trains a first baseline: a frozen multilingual encoder with simple classifiers on top. The encoder is not fine-tuned.
-
-### Covered
-
 * Built a `review_id` for every review (original split + position within language and split) so that the Hindi, Bengali and Marathi versions of a review are linked
-* Checked that the three languages are row-aligned: same ids, same sentiment label per review, and English numbers found in the translation of the same row (98% hi, 97% bn, 96% mr) but not in the neighbouring row (about 1%)
-* Left out 4 of the 1,156 reviews, each with a stated reason: 2 with no sentiment label (`test_663`, `test_694`) and 2 repeated reviews (`test_662`, `test_744`)
-* Joined the intent labels and assigned class numbers (Sentiment: Negative 0, Positive 1; Intent: Opinion 0, Factual 1)
-* Split by review, not by row: 806 train / 173 validation / 173 test reviews per language, identical in all three languages
-* Checked the prepared data: no review in more than one part, no text shared between parts, equal counts per language and part, labels equal to Week 1
+* Checked that the three languages are row-aligned using the same IDs, same sentiment label per review, and English numbers found in the translation of the same row (98% hi, 97% bn, 96% mr) but not in the neighbouring row (about 1%)
+* Excluded 4 of the 1,156 reviews, including 2 with no sentiment label (`test_663`, `test_694`) and 2 repeated reviews (`test_662`, `test_744`)
+* Joined the intent labels and assigned class numbers for both tasks
+* Kept translations together and assigned 806 reviews to training, 173 to validation and 173 to testing in each language
+* Checked for text and review overlap across splits, verified equal counts across languages and matched sentiment labels to Week 1
 * Computed review vectors with `xlm-roberta-base` (frozen, mean of the token vectors, maximum 128 tokens)
 * Trained a standardiser + logistic regression for each task on the Hindi training reviews only, and chose `C` on the Hindi validation reviews
 * Scored Hindi (trained language), Bengali and Marathi (never seen in training) against a majority-class reference
 
-### Files
+#### Binary results
 
-| File | Content |
-|---|---|
-| `data/split_manifest.csv` | 1,152 reviews with id, English text, sentiment label and class number, and part (`train` / `val` / `test`) |
-| `data/intent_labels.csv` | Intent label and `unsure` flag per review, plus the second-pass columns `reviewed_pass2`, `changed_in_pass2` |
-| `data/week2_dataset.csv` | Prepared dataset: 3,456 rows (1,152 reviews × 3 languages) |
-| `outputs/vectors_xlm-roberta-base.npz` | Cached review vectors (3,456 × 768) |
-| `outputs/metrics.csv`, `outputs/per_class_metrics.csv` | Accuracy, macro-F1 and per-class scores |
-| `outputs/run_settings.json` | Settings, chosen `C`, library versions, dataset SHA-256 |
-
-### Notebooks
-
-* `Week_2/Week2_A_DataPrep.ipynb` — builds and validates the dataset (needs the Week 1 file `indic_sentiment_processed.csv`)
-* `Week_2/Week2_B_Baseline.ipynb` — computes vectors, trains the classifiers and scores them
-
-### Results
-
-Test reviews (173 per language), macro-F1:
+The [original binary scores](Week_2/outputs/metrics.csv) use 173 test reviews per language. The three-class results below use different labels and test sets.
 
 | Task | Model | hi | bn | mr |
 |---|---|---|---|---|
@@ -101,22 +75,97 @@ Test reviews (173 per language), macro-F1:
 | Intent | Majority class | 0.480 | 0.480 | 0.480 |
 | Intent | XLM-R + logistic regression | 0.697 | 0.627 | 0.536 |
 
-Sentiment transfers well from Hindi to Bengali and Marathi. Intent does not yet: its accuracy is not above the majority class, and only 13 Factual reviews are in each test language.
-
-### Limitations
-
-* Only two sentiment classes (no Neutral) and two intent classes (no Inquiry) occur in the data
-* Intent labels are silver labels, not human-verified, and Factual is rare (8.2% of reviews)
-* Only Hindi is used for training, and the encoder is not fine-tuned
-
-### Setup for Week 2
-
-Run Week 1 first, then run the Week 2 data preparation and baseline notebooks in order. The [Week 3 setup](Week_3/README.md) lists the model and evaluation packages. The extra Hindi review experiment also uses `requests`.
-
 ## Week 3 — Joint sentiment and intent classification
 
-[Week 3](Week_3/README.md) uses the three-class split from Week 2. The [training notebook](Week_3/Week3_A_Training.ipynb) fine-tunes the last XLM-R layer with a separate head for each task. The [evaluation notebook](Week_3/Week3_B_Evaluation.ipynb) compares weighted and unweighted intent training across three seeds, with per-language metrics, confidence plots and error analysis.
+I reused the Week 2 split and trained two classification heads on the last layer of XLM-R. These counts include only the Hindi labels used in each task after masking.
 
-The [sentiment experiment](Week_3/Week3_C_Sentiment.ipynb) tests LoRA on the same Hindi reviews as the weighted Week 2 classifier. It keeps the frozen sentiment classifier and uses the Week 3 intent checkpoint for predictions.
+| Task | Labels | Hindi training examples used |
+|---|---|---|
+| Sentiment | Negative, Positive, Neutral | 1,013 / 1,017 / 611 |
+| Intent | Opinion, Factual, Inquiry | 691 / 31 / 1,870 |
 
-[Transfer experiments](Week_3/Week3_D_Transfer.ipynb) compare two-layer LoRA, Samanantar alignment and a Bengali classifier trained with 300 examples. See [prediction instructions](Week_3/README.md#predicting-from-python) for the batched predictor.
+### Notebooks
+
+1. Open [Week3_A_Training.ipynb](Week_3/Week3_A_Training.ipynb) and run all cells. The first run needs the XLM-R base weights. It saves the frozen layers’ token vectors for reuse.
+2. Run [Week3_B_Evaluation.ipynb](Week_3/Week3_B_Evaluation.ipynb) with the same local outputs. It reads the saved logits, compares Week 2 and Week 3 and plots the errors and confidence scores.
+3. Run [Week3_C_Sentiment.ipynb](Week_3/Week3_C_Sentiment.ipynb) to test LoRA and predict both labels. It needs the Hindi review experiment at the end of Week 2 B, including its local IIT Patna archive and embedding cache. The final cell defines `classify` for a list of cleaned texts.
+4. Run [Week3_D_Transfer.ipynb](Week_3/Week3_D_Transfer.ipynb) with the Week 1 Samanantar sample available. It downloads MUBASE once, checks the file hashes and saves the small prediction heads under `Week_3/outputs/local/transfer/`.
+
+### Training
+
+I used 4,511 Hindi training rows and 844 Hindi validation rows. I froze the embeddings and the first 11 transformer layers. I fine-tuned layer 12 and both heads with AdamW, batch size 32 and a maximum of 128 tokens. The frozen token vectors are stored in half precision and converted to float32 for training.
+
+Each loss skips its own missing labels. I also masked the 84 uncertain Hindi training intents, including 35 of the 66 Factual labels. Sentiment uses balanced weights throughout. For intent I compared balanced and equal weights using seeds 42, 43 and 44. Each run keeps the epoch with the highest mean of the two Hindi validation macro-F1 scores.
+
+### Three-class results
+
+The [comparison table](Week_3/outputs/comparison.csv) averages macro-F1 over the three Week 3 seeds. Both Week 3 columns use balanced sentiment weights.
+
+| Task | Language | Week 2 frozen | Week 3 balanced intent | Week 3 equal intent |
+|---|---|---:|---:|---:|
+| Intent | Hindi | 0.7144 | 0.7428 | 0.6440 |
+| Intent | Bengali | 0.6320 | 0.6902 | 0.6355 |
+| Intent | Marathi | 0.6628 | 0.6793 | 0.6330 |
+| Sentiment | Hindi | 0.5019 | 0.4335 | 0.4603 |
+| Sentiment | Bengali | 0.3603 | 0.3793 | 0.3660 |
+| Sentiment | Marathi | 0.4352 | 0.3752 | 0.4559 |
+
+Balanced intent training improved mean intent macro-F1 over the frozen baseline in all three languages. With equal intent weights, Factual F1 was zero across every seed and language. Balanced training helped, though Factual remained the weakest intent class.
+
+Sentiment was less consistent. With balanced intent weights, Bengali sentiment macro-F1 ranged from 0.287 to 0.435 across seeds. Neutral F1 averaged 0.507 in Hindi, 0.130 in Bengali and 0.069 in Marathi. The Hindi training split has Neutral labels only in UMSAB, so label and source are closely linked.
+
+### Separate sentiment experiment
+
+The [Databricks guide](https://www.databricks.com/blog/llm-fine-tuning) suggested trying a lightweight adapter. Notebook C starts with the frozen Week 2 sentiment classifier that used 4,172 additional IIT Patna training reviews, weighted at 0.1 each before class balancing. I kept that classifier fixed and trained rank-8 LoRA updates on the last layer's query and value projections. Only 24,576 parameters changed.
+
+I picked a single epoch across seeds using the mean macro-F1 of the original Hindi validation set and the IIT Patna validation set. The adapter had to improve this mean and preserve the original Hindi score. Epoch 1 scored 0.5997 against 0.6021 for the frozen classifier. The selected combination keeps the frozen sentiment classifier and the weighted seed-42 intent checkpoint. Both labels matched the saved predictions on 16 validation reviews.
+
+| Sentiment test macro-F1 | Joint model | Frozen + IIT Patna | LoRA + IIT Patna |
+|---|---:|---:|---:|
+| Hindi | 0.4335 | 0.5147 | 0.5164 |
+| Bengali | 0.3793 | 0.3678 | 0.3746 |
+| Marathi | 0.3752 | 0.5849 | 0.5792 |
+
+The joint and LoRA columns average three seeds. The frozen classifier is the single Week 2 reference. Only the last two columns use identical training data. The selected classifier overpredicts Neutral in Bengali, with 1,136 predictions for 358 true Neutral examples. The selected model's Bengali accuracy is 0.3691, down from 0.4740 for the joint model. See [validation scores](Week_3/outputs/adapter_validation.csv) and [test results](Week_3/outputs/sentiment_comparison.csv).
+
+### Reading the results
+
+The main comparison uses the six-source Week 2 dataset. The separate IIT Patna experiment added product reviews, so Notebook B shows it separately. Scores on these test sets are exploratory because the same examples were evaluated in Week 2.
+
+Review intents are silver labels and may contain errors. The main intent scores include unsure test reviews for comparison with Week 2. Only 13 test examples per language are Factual. Inquiry comes from MASSIVE during training and IndicQA during testing. The model may learn to distinguish questions from reviews using dataset-specific wording. Only the IndicSentiment subset has aligned translations for a paired comparison.
+
+### Transfer and faster prediction
+
+[Notebook D](Week_3/Week3_D_Transfer.ipynb) keeps the Week 3 intent checkpoint and compares three sentiment methods. The frozen classifier uses Hindi sentiment labels including the IIT Patna reviews. Samanantar adjusts its class scores using unlabelled parallel sentences. Bengali 300 trains a separate classifier with 300 Bengali labels and selects regularisation using another 300 development labels.
+
+| Test set | Rows | Frozen Hindi | Samanantar | Bengali 300 |
+|---|---:|---:|---:|---:|
+| Original Bengali | 1,742 | 0.3678 | 0.4183 | 0.3945 |
+| Original Marathi | 2,423 | 0.5849 | 0.5423 | — |
+| MUBASE Bengali | 6,464 | 0.2817 | 0.3589 | 0.5243 |
+
+The table shows sentiment macro-F1. The [MUBASE benchmark](https://github.com/AridHasan/MUBASE/tree/f312f8c89f38fa1f5ddc8505f3d0633085d83253/Dataset) was separate from the earlier experiments. I removed repeated normalized texts and matches with the earlier datasets. Its test labels were reserved for reporting. [Detailed scores](Week_3/outputs/transfer_metrics.csv) include class-level F1, accuracy and Neutral prediction counts.
+
+For each language, 512 English–Indic pairs estimate the mean shift and 128 pairs check the distance after alignment. In Bengali the adjustment reduced Neutral predictions from 1,136 to 557 on the original 1,742 examples. Neutral F1 still dropped from 0.351 to 0.295. The improvement in overall macro-F1 came from Positive and Negative. Marathi performed better without the adjustment. The language defaults reflect these observations and need another evaluation before a deployment claim.
+
+I also trained rank-8 adapters on layers 11 and 12 across three seeds. Caching the first ten layers and sampling the extra reviews reduced each epoch from 6,813 to 3,058 rows. The best two-layer validation mean was 0.5997, below the frozen model's 0.6021. The deeper adapters did not replace it. See the [validation runs](Week_3/outputs/two_layer_validation.csv).
+
+### Predicting from Python
+
+Run A through D once to create the ignored local files. After that, start Python from the repository root and load the model once.
+
+```python
+from Week_3.predict import IndicClassifier
+
+model = IndicClassifier()
+print(model.predict(["এই বইটা আমার ভালো লেগেছে।"], language="bn"))
+print(model.predict(["इसे इस्तेमाल करना आसान है।"], language="hi"))
+```
+
+The default uses Samanantar alignment for Bengali and the frozen Hindi classifier for Hindi and Marathi. Set `method="hindi"` for the unadjusted comparison, `method="aligned"` to request the language correction, or `method="bn300"` for the supervised Bengali classifier. All modes return both labels in input order. A sentiment prediction for a question is uncertain because the question datasets do not supply sentiment labels.
+
+[The predictor](Week_3/predict.py) shares the first eleven layers between tasks, sorts texts by length and processes repeated inputs once per call. On 64 Bengali examples, the median CPU time over three runs fell from 1.897 seconds at batch size 1 to 0.857 seconds at batch size 16, excluding model loading. Both labels matched saved predictions in all three modes.
+
+### Week 3 outputs
+
+The small tables in [Week_3/outputs](Week_3/outputs) contain training history, settings, overall comparisons, source scores, per-class scores and calibration. The notebooks include the figures and bootstrap intervals. `Week_3/outputs/local/` holds the token cache, logits, predictions, selected mistakes and the weighted seed-42 checkpoint. That checkpoint contains the final layer and the two heads and requires the base model. The local files stay out of Git.
