@@ -1,0 +1,17 @@
+{
+  "hi": {
+    "url": "https://huggingface.co/datasets/l3cube-pune/indic-squad/resolve/f5973900b6c0e3caf6a1698b49a3309bad3ae849/Hindi/train.json",
+    "bytes": 16777216,
+    "sha256": "50dfb483b0c2a3ecab4f85a2dbc3db4a6109bc4dd8514ddfd0e58098b1c76305"
+  },
+  "bn": {
+    "url": "https://huggingface.co/datasets/l3cube-pune/indic-squad/resolve/f5973900b6c0e3caf6a1698b49a3309bad3ae849/Bengali/train.json",
+    "bytes": 16777216,
+    "sha256": "15805f1d584129ba8d7892fa70e8f6de5c37763c8a723b36c44040b83f90e7ac"
+  },
+  "mr": {
+    "url": "https://huggingface.co/datasets/l3cube-pune/indic-squad/resolve/f5973900b6c0e3caf6a1698b49a3309bad3ae849/Marathi/train.json",
+    "bytes": 16777216,
+    "sha256": "786a42e7190504c383a65fb92d4b52dbc43ad6f3700e325051813258a5ef7815"
+  }
+}

@@ -1,0 +1,8 @@
+language,part,label,rows
+bn,test,2,496
+bn,test,3,1198
+hi,test,2,463
+hi,test,3,1141
+hi,train,2,1820
+hi,train,3,4371
+hi,val,3,725

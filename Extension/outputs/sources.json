@@ -1,0 +1,41 @@
+{
+  "MUBASE_train": {
+    "url": "https://raw.githubusercontent.com/AridHasan/MUBASE/f312f8c89f38fa1f5ddc8505f3d0633085d83253/Dataset/MUBASE_train.tsv",
+    "sha256": "aea5ec9af5233e56e522d30e87ba8f556370ab4d72bafee9fc9461bb16535f9d",
+    "use": "duplicate exclusion only"
+  },
+  "MUBASE_dev": {
+    "url": "https://raw.githubusercontent.com/AridHasan/MUBASE/f312f8c89f38fa1f5ddc8505f3d0633085d83253/Dataset/MUBASE_dev.tsv",
+    "sha256": "17118c306cf26f9e9b55dfc02e7e669cbf4e574445bb71069918dc0a71dbd62a",
+    "use": "duplicate exclusion only"
+  },
+  "MUBASE_test": {
+    "url": "https://raw.githubusercontent.com/AridHasan/MUBASE/f312f8c89f38fa1f5ddc8505f3d0633085d83253/Dataset/MUBASE_test.tsv",
+    "sha256": "a4a963838e0a3fae0aae1c957a487320f73bf8afab34923903573e03d6782573",
+    "use": "duplicate exclusion only"
+  },
+  "hi_train": {
+    "url": "https://huggingface.co/datasets/RTT1/SentiMix/resolve/205f0391fc1f10320ec3c10708eaa27e88db04c7/train_14k_split_conll.txt",
+    "sha256": "9b1118ad0a3e46a909e0e380bfa289b8fc748f4e7fca24871129e3a22dd36b80"
+  },
+  "hi_val": {
+    "url": "https://huggingface.co/datasets/RTT1/SentiMix/resolve/205f0391fc1f10320ec3c10708eaa27e88db04c7/dev_3k_split_conll.txt",
+    "sha256": "e4dc583ed95e892669527b864aac01b86d990aee59d5fdc91a5e615e0f5f00a0"
+  },
+  "bn_train": {
+    "url": "https://huggingface.co/datasets/khondoker/SentNoB/resolve/7f9ab8ccd02457b79cd15d300fc1f0eece47b81b/Train.csv",
+    "sha256": "2755f05aaa3198b7d7e00241974362a770a4467267048a3956b18ef95116377e"
+  },
+  "bn_val": {
+    "url": "https://huggingface.co/datasets/khondoker/SentNoB/resolve/7f9ab8ccd02457b79cd15d300fc1f0eece47b81b/Val.csv",
+    "sha256": "0b19347a83d5c56a6cff70561291bbe902b743f4a76d8b02eb625cd6880bb3ca"
+  },
+  "mr_train": {
+    "url": "https://raw.githubusercontent.com/l3cube-pune/MarathiNLP/8ee29fa1329d6a841030eb46659d3c10614b5e59/L3CubeMahaSent%20Dataset/tweets-train.csv",
+    "sha256": "1416e35f859f7473c536432954affe6460fad7a0a0d2c3889ce7a408347832d5"
+  },
+  "mr_val": {
+    "url": "https://raw.githubusercontent.com/l3cube-pune/MarathiNLP/8ee29fa1329d6a841030eb46659d3c10614b5e59/L3CubeMahaSent%20Dataset/tweets-valid.csv",
+    "sha256": "12d9f1912dc659875015869a1b4e5073330a46e59ab13176b4ce7ee6df438328"
+  }
+}

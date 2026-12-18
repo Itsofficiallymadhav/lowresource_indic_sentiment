@@ -1,0 +1,10 @@
+source,part,Negative,Neutral,Positive
+MahaSent,fresh,200,200,200
+MahaSent,train,3831,3829,3836
+MahaSent,val,499,500,500
+SentNoB,fresh,200,200,200
+SentNoB,train,3218,2202,4009
+SentNoB,val,537,324,584
+SentiMix,fresh,200,200,200
+SentiMix,train,3882,5010,4369
+SentiMix,val,883,1116,975

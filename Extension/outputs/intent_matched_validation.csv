@@ -1,0 +1,9 @@
+task,bilingual,shift,val_macro_f1,selected
+closed,False,False,0.9890282445972879,False
+closed,False,True,0.9849144399984997,False
+closed,True,False,0.9901390759744296,True
+closed,True,True,0.9890474095531461,False
+assistant,False,False,0.9138547699915738,False
+assistant,False,True,0.9093470249676996,False
+assistant,True,False,0.9477710012615103,False
+assistant,True,True,0.9524444452540866,True

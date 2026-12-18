@@ -1,0 +1,26 @@
+{
+  "hi-IN_train": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/hi-IN/massive-train.parquet",
+    "sha256": "3806dfc7d98266ec621ea69e0051d3ff9aa7e5a46b50b9abd58d2f3c41d94ac8"
+  },
+  "hi-IN_validation": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/hi-IN/massive-validation.parquet",
+    "sha256": "080ddb82beddbe6bd89e21348a3fcfac95a2016e8aca74e70659a2e5990ac8d2"
+  },
+  "hi-IN_test": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/hi-IN/massive-test.parquet",
+    "sha256": "2c214847a29df402a812f269da52dbec80430611764d12639805449fc80ebee4"
+  },
+  "bn-BD_train": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/bn-BD/massive-train.parquet",
+    "sha256": "c24e57248d7eaa1b5e5e9824fe4f3a222c8f7a759ea145e8a09d5b41378eb3e2"
+  },
+  "bn-BD_validation": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/bn-BD/massive-validation.parquet",
+    "sha256": "8459c6b839b61124a2a0d8ed17c6903eb095acee0e877179885577c388858b14"
+  },
+  "bn-BD_test": {
+    "url": "https://huggingface.co/datasets/AmazonScience/massive/resolve/9973e25f4ea73df08fc7224d84dcfca7236d0765/bn-BD/massive-test.parquet",
+    "sha256": "9e690555da1fe14ccabdb602120f48e88aaf1bd6c591fecce7d2ea4122711b60"
+  }
+}
