@@ -7,9 +7,10 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "Extension/outputs"
-LOCAL = OUT / "local"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "Week_4/outputs/adaptation"
+OUT.mkdir(parents=True, exist_ok=True)
+LOCAL = ROOT / "Week_4/outputs/local/adaptation"
 LOCAL.mkdir(parents=True, exist_ok=True)
 ORIGINAL = ROOT / "Week_2/data/week2_dataset_three_class.csv"
 SENTNOB = (
