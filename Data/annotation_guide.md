@@ -1,6 +1,6 @@
 # Intent annotation
 
-These are **unlabelled candidates** for a future check. The 450 sentences were written with AI assistance after model development. They cover 50 topics in three languages, with three utterances per topic. The design targets 50 examples per class and language. Keep natural disagreements and report the actual counts. Related translations and scripted examples limit generalisation.
+These are **unlabelled candidates** for a future check. The 450 sentences are synthetic examples generated after model development. They cover 50 topics in three languages, with three utterances per topic. The design targets 50 examples per class and language. Keep natural disagreements and report the actual counts. Related translations and scripted examples limit generalisation.
 
 **Assign one label to the speaker’s main purpose.** Use the words, not the question mark. Ignore whether a claim is true. Use a fluent reviewer for each language.
 

@@ -42,19 +42,34 @@ python -m ipykernel install --user --name indic-nlu --display-name "Python (Indi
 | Week 4 | [A](Week_4/Week4_A_FineTuning.ipynb) · [B](Week_4/Week4_B_Optimisation.ipynb) · [Tokenizer analysis](Week_4/Tokenizer_Analysis.ipynb) |
 | Final | [Inference demo](Final/Demo.ipynb) · [Model A from data to predictions](Final/Final_Pipeline.ipynb) |
 | Data | [Annotation guide](Data/annotation_guide.md) · [Independent intent check](Data/Intent_Check.ipynb) |
-| Reports | [Five-page summary](Reports/Final_Report.pdf) · [Weekly reports](Reports/) |
+| Reports | [Six-page summary](Reports/Final_Report.pdf) · [Weekly reports](Reports/) |
 
 ## What the checks showed
 
 On [1,000 sentiment texts per language](Week_4/outputs/fertility.csv), XLM-R used 1.54 / 1.80 / 2.30 tokens per whitespace word and MuRIL used 1.39 / 1.33 / 1.95. Run Week 4 A first to generate the local predictions for this analysis. Only Marathi showed a steady rise in [Model A errors](Week_4/outputs/fertility_errors.csv) across thirds of XLM-R fertility (38.6%, 45.9%, 46.5%). This compares tokenizer behaviour. MuRIL classification was not tested.
 
-The [CPU float32 smoke test](Week_4/outputs/quick_run_cpu.json) trained on 500 rows for one epoch in 69.6 seconds, excluding validation. Mean test macro-F1 was 0.248 for sentiment and 0.314 for intent on the small sample. Use the full results above for model comparisons. CUDA FP16 and gradient accumulation are implemented. GPU time, peak memory and the FP16 score difference remain unmeasured. For a matched run on Kaggle, use a writable working folder, set `path` to the private Week 2 CSV, enable a GPU and select `QUICK_RUN`. The notebook logs the measurements in `Week_4/outputs/local/pipeline_run.json`.
+### CPU and Kaggle T4 benchmark
+
+One Model A epoch used 500 Hindi training rows, 250 validation rows and 498 test rows. Both runs used seed 42, 32 examples per batch and two gradient accumulation steps. Training time excludes validation, downloads and checkpoint saving.
+
+| Metric | [CPU · FP32](Week_4/outputs/quick_run_cpu.json) | [Tesla T4 · FP16](Week_4/outputs/Kaggle_T4_FP16.ipynb) |
+|---|---:|---:|
+| Epoch time | 69.60 s | 2.72 s |
+| Peak allocated GPU memory | — | 5.587 GiB |
+| Validation sentiment macro-F1 | 0.2359 | 0.1914 |
+| Validation intent macro-F1 | 0.2838 | 0.2838 |
+| Mean test sentiment macro-F1 | 0.2483 | 0.2051 |
+| Mean test intent macro-F1 | 0.3142 | 0.3143 |
+
+The T4 run was **25.59× faster**. Both hardware and precision changed, so this single comparison cannot isolate the effect of FP16. Test scores average the three language scores equally. The GPU means use the four-decimal values in the notebook. The full training results above are unchanged.
+
+To repeat the GPU check, attach the Week 2 CSV privately on Kaggle, enable a GPU and internet access, and run the linked notebook. The full [pipeline](Final/Final_Pipeline.ipynb) supports the same check with `QUICK_RUN = True`.
 
 ## Threats to validity
 
 Review intents are silver labels and Inquiry comes from question sources. Each language has just 13 Factual test reviews. [Punctuation](Week_4/outputs/punctuation_probe.csv), script and source can reveal the label. The old tests were inspected during development. Paired intervals cannot correct this bias.
 
-The [450 candidate texts](Data/intent_gold_test.csv) are AI-assisted, matched across languages and unlabelled. They include rhetorical and unpunctuated questions. The [blind subset](Data/second_reviewer.csv) contains 50 of them. The check waits for independent human labels and adjudication. No gold macro-F1 or Cohen’s kappa has been measured.
+The [450 candidate texts](Data/intent_gold_test.csv) are synthetic, matched across languages and unlabelled. They include rhetorical and unpunctuated questions. The [blind subset](Data/second_reviewer.csv) contains 50 of them. The check waits for independent human labels and adjudication. No gold macro-F1 or Cohen’s kappa has been measured.
 
 ## Code and data terms
 
