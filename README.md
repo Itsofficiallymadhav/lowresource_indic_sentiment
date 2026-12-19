@@ -41,7 +41,6 @@ python -m ipykernel install --user --name indic-nlu --display-name "Python (Indi
 | Week 3 | [Training](Week_3/Week3_A_Training.ipynb) · [Evaluation](Week_3/Week3_B_Evaluation.ipynb) · [Sentiment](Week_3/Week3_C_Sentiment.ipynb) · [Transfer](Week_3/Week3_D_Transfer.ipynb) |
 | Week 4 | [A](Week_4/Week4_A_FineTuning.ipynb) · [B](Week_4/Week4_B_Optimisation.ipynb) · [Tokenizer analysis](Week_4/Tokenizer_Analysis.ipynb) |
 | Final | [Inference demo](Final/Demo.ipynb) · [Model A from data to predictions](Final/Final_Pipeline.ipynb) |
-| Data | [Annotation guide](Data/annotation_guide.md) · [Independent intent check](Data/Intent_Check.ipynb) |
 | Reports | [Six-page summary](Reports/Final_Report.pdf) · [Weekly reports](Reports/) |
 
 ## What the checks showed
@@ -68,8 +67,6 @@ To repeat the GPU check, attach the Week 2 CSV privately on Kaggle, enable a GPU
 ## Threats to validity
 
 Review intents are silver labels and Inquiry comes from question sources. Each language has just 13 Factual test reviews. [Punctuation](Week_4/outputs/punctuation_probe.csv), script and source can reveal the label. The old tests were inspected during development. Paired intervals cannot correct this bias.
-
-The [450 candidate texts](Data/intent_gold_test.csv) are synthetic, matched across languages and unlabelled. They include rhetorical and unpunctuated questions. The [blind subset](Data/second_reviewer.csv) contains 50 of them. The check waits for independent human labels and adjudication. No gold macro-F1 or Cohen’s kappa has been measured.
 
 ## Code and data terms
 
@@ -234,7 +231,7 @@ The predictor shares the first eleven layers, batches similar lengths and proces
 
 [Week 3 outputs](Week_3/outputs) include training history, settings, scores, calibration and the transfer experiments. The three-class settings store the dataset SHA-256 and XLM-R revision. If the data changes, rerun Week 2 A and B, Week 3 A through D and Week 4 in order. The local caches, predictions, error examples and checkpoints in `Week_3/outputs/local/` stay out of Git.
 
-The reported comparisons are exploratory. These test sets were inspected during development, including when choosing the language defaults. A deployment claim would need fresh evaluation with independently reviewed labels.
+The reported comparisons are exploratory. These test sets were inspected during development, including when choosing the language defaults.
 
 ## Week 4 A — Fine-tuning and evaluation
 
@@ -319,7 +316,7 @@ The [paired intervals](Week_4/outputs/paired_results.csv) use 5,000 bootstrap sa
 
 The [punctuation experiment](Week_4/outputs/punctuation_probe.csv) shows why intent needs a more varied test set. A question-mark rule with the same review classifier scored 0.792–0.814 across languages. After removing question marks, it fell to 0.097–0.105. The learned classifier scored 0.601–0.766 after removal. I kept the rule as a diagnostic only.
 
-The research contribution is the controlled comparison of label allocation, translation agreement and source effects. Both [consistency regularization](https://aclanthology.org/2021.acl-long.264/) and [domain experts](https://dspace.mit.edu/entities/publication/453bf148-0799-40dc-a68b-ccf8c9b72016) have prior work. A stronger test would collect independently annotated Opinion, Factual and Inquiry examples from the same domains, including questions without punctuation.
+The research contribution is the controlled comparison of label allocation, translation agreement and source effects. Both [consistency regularization](https://aclanthology.org/2021.acl-long.264/) and [domain experts](https://dspace.mit.edu/entities/publication/453bf148-0799-40dc-a68b-ccf8c9b72016) have prior work.
 
 ### Reproduce or predict
 
