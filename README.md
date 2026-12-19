@@ -1,16 +1,24 @@
-# Cross-Lingual Sentiment and Intent Alignment for Low-Resource Languages
+# Cross-lingual sentiment and intent for Hindi, Bengali and Marathi
 
-In the original experiments I trained on Hindi and evaluated on Hindi, Bengali and Marathi. The two tasks are sentiment (Negative, Positive, Neutral) and intent (Opinion, Factual, Inquiry). A separate supervised experiment uses 300 Bengali training labels and 300 development labels.
+Model A trains one XLM-R encoder with two heads on 4,503 Hindi rows and tests transfer to Bengali and Marathi.<br>
+Its sentiment macro-F1 stayed near 0.46. All 607 Neutral training examples came from UMSAB and none used Devanagari.<br>
+A question-mark rule scored 0.79–0.81 on intent and fell to about 0.10 when question marks were removed.<br>
+Model B adds local labels and separate classifiers for reviews and social media. Marathi sentiment rose from 0.457 to 0.817.<br>
+The table shows **macro-F1** on the same test rows in **Hindi / Bengali / Marathi** order.
 
-[Week4_B_Optimisation.ipynb](Week_4/Week4_B_Optimisation.ipynb) compares training on Hindi alone with adding Bengali and Marathi labels. See the [latest results](#second-pass).
+| Setting | Sentiment | Intent |
+|---|---|---|
+| [Frozen XLM-R](Week_2/outputs/three_class/metrics.csv) | 0.506 / 0.360 / 0.434 | 0.714 / 0.632 / 0.660 |
+| [A · Hindi-only fine-tuning](Week_4/outputs/metrics.csv) | 0.456 / 0.464 / 0.457 | 0.665 / 0.612 / 0.628 |
+| [B · supervised, second pass](Week_4/outputs/refined_paired_results.csv) | **0.589 / 0.649 / 0.817** | **0.819 / 0.785 / 0.766** |
 
-[Week4_A_FineTuning.ipynb](Week_4/Week4_A_FineTuning.ipynb) trains all 12 layers of XLM-R. The [Week 4 report](Reports/Week4_Report.pdf) covers the final evaluation and error analysis. The [Week 3 report](Reports/Week3_Report.pdf) covers the last-layer, LoRA and alignment experiments.
+Use **A** to measure transfer without target-language task labels. Choose **B** when local labels are available and the extra classifiers, storage and maintenance are affordable. The scores are exploratory because earlier test errors informed later changes.
 
-The [dataset summary](Week_2/data/dataset_summary.csv) shows the current data by source, language, split and class. The [Week 3 comparison](Week_3/outputs/comparison.csv) gives the mean and standard deviation across three seeds. The [Week 1 report](Reports/Week1_Report.pdf) and [Week 2 report](Reports/Week2_Report.pdf) cover the earlier work, including the original binary baseline.
+[Final report](Reports/Final_Report.pdf) · [Six-example demo](Final/Demo.ipynb) · [Final pipeline](Final/Final_Pipeline.ipynb) · [Model downloads](https://github.com/Itsofficiallymadhav/lowresource_indic_sentiment/releases/tag/v1.0-models)
 
-## Setup
+## Run it
 
-I used Python 3.10. From the repository root on macOS or Linux, run the following once.
+Use Python 3.10 and select **Python (Indic NLU)** in Jupyter or VS Code.
 
 ```bash
 python3.10 -m venv .venv
@@ -18,6 +26,59 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m ipykernel install --user --name indic-nlu --display-name "Python (Indic NLU)"
 ```
+
+- **Try six reviews.** Run [Demo.ipynb](Final/Demo.ipynb). It downloads the frozen XLM-R encoder and checks the SHA-256 of the 91 KB review and intent heads. Confidence refers to sentiment. The demo skips the social-media classifier.
+- **Try Model A.** Run [Final_Pipeline.ipynb](Final/Final_Pipeline.ipynb) with the default settings. It verifies the 1.11 GB checkpoint. Without the CSV it shows saved metrics and runs live predictions. With the CSV it recomputes all six scores and confusion matrices.
+- **Train Model A.** Run Week 1 and Week 2 A first. Set `QUICK_RUN = True` for a 500-row check or `RETRAIN = True` for the full run. `ADD_TARGET = True` adds Bengali and Marathi training rows from Week 2 to the shared model. This is a separate experiment from B.
+- **Rebuild Model B.** Run Week 1, Week 2 A and B, then Week 4 A and B with training enabled in B. Only aggregate results are needed to view Week 4 B. Its full social-media classifiers contain training vocabulary and stay local.
+
+## Repository map
+
+| Folder | Notebooks and results |
+|---|---|
+| Week 1 | [Preprocessing and label checks](Week_1/Week1_CrossLingual_Preprocessing.ipynb) |
+| Week 2 | [Splits](Week_2/Week2_A_DataPrep.ipynb) · [Frozen baselines](Week_2/Week2_B_Baseline.ipynb) · [Data counts](Week_2/data/dataset_summary.csv) |
+| Week 3 | [Training](Week_3/Week3_A_Training.ipynb) · [Evaluation](Week_3/Week3_B_Evaluation.ipynb) · [Sentiment](Week_3/Week3_C_Sentiment.ipynb) · [Transfer](Week_3/Week3_D_Transfer.ipynb) |
+| Week 4 | [A](Week_4/Week4_A_FineTuning.ipynb) · [B](Week_4/Week4_B_Optimisation.ipynb) · [Tokenizer analysis](Week_4/Tokenizer_Analysis.ipynb) |
+| Final | [Inference demo](Final/Demo.ipynb) · [Model A from data to predictions](Final/Final_Pipeline.ipynb) |
+| Data | [Annotation guide](Data/annotation_guide.md) · [Independent intent check](Data/Intent_Check.ipynb) |
+| Reports | [Five-page summary](Reports/Final_Report.pdf) · [Weekly reports](Reports/) |
+
+## What the checks showed
+
+On [1,000 sentiment texts per language](Week_4/outputs/fertility.csv), XLM-R used 1.54 / 1.80 / 2.30 tokens per whitespace word and MuRIL used 1.39 / 1.33 / 1.95. Run Week 4 A first to generate the local predictions for this analysis. Only Marathi showed a steady rise in [Model A errors](Week_4/outputs/fertility_errors.csv) across thirds of XLM-R fertility (38.6%, 45.9%, 46.5%). This compares tokenizer behaviour. MuRIL classification was not tested.
+
+The [CPU float32 smoke test](Week_4/outputs/quick_run_cpu.json) trained on 500 rows for one epoch in 69.6 seconds, excluding validation. Mean test macro-F1 was 0.248 for sentiment and 0.314 for intent on the small sample. Use the full results above for model comparisons. CUDA FP16 and gradient accumulation are implemented. GPU time, peak memory and the FP16 score difference remain unmeasured. For a matched run on Kaggle, use a writable working folder, set `path` to the private Week 2 CSV, enable a GPU and select `QUICK_RUN`. The notebook logs the measurements in `Week_4/outputs/local/pipeline_run.json`.
+
+## Threats to validity
+
+Review intents are silver labels and Inquiry comes from question sources. Each language has just 13 Factual test reviews. [Punctuation](Week_4/outputs/punctuation_probe.csv), script and source can reveal the label. The old tests were inspected during development. Paired intervals cannot correct this bias.
+
+The [450 candidate texts](Data/intent_gold_test.csv) are AI-assisted, matched across languages and unlabelled. They include rhetorical and unpunctuated questions. The [blind subset](Data/second_reviewer.csv) contains 50 of them. The check waits for independent human labels and adjudication. No gold macro-F1 or Cohen’s kappa has been measured.
+
+## Code and data terms
+
+The [MIT license](LICENSE) covers original project code. The external datasets, model weights and pretrained encoders have separate terms. Keep generated data local.
+
+<details>
+<summary>Dataset sources and terms</summary>
+
+| Dataset | Upstream terms |
+|---|---|
+| [IndicSentiment](https://huggingface.co/datasets/ai4bharat/IndicSentiment) | No explicit license on the linked dataset card. Check with AI4Bharat before redistribution. |
+| [Samanantar](https://huggingface.co/datasets/ai4bharat/samanantar) | CC BY-NC 4.0 on the dataset card. |
+| [UMSAB](https://huggingface.co/datasets/cardiffnlp/tweet_sentiment_multilingual#licensing-information) | The card cites CC BY 3.0 and Twitter platform and API terms. |
+| [SentNoB](https://huggingface.co/datasets/khondoker/SentNoB) | CC BY-ND 4.0 on the dataset card. |
+| [MahaSent](https://github.com/l3cube-pune/MarathiNLP/tree/main/L3CubeMahaSent%20Dataset) | No explicit license verified for the tweet files. Consult L3Cube before reuse. |
+| [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive) | CC BY 4.0. Selected queries were mapped to Inquiry. |
+| [IndicQA](https://huggingface.co/datasets/ai4bharat/IndicQA) | CC BY 4.0. Questions were used for intent evaluation. |
+| [IndicSQuAD](https://huggingface.co/datasets/l3cube-pune/indic-squad) | CC BY 4.0. Endait et al. (2025). Sampled questions were mapped to Inquiry. |
+| [SentiMix](https://aclanthology.org/2020.semeval-1.100/) and [IIT Patna reviews](https://www.kaggle.com/datasets/warcoder/iit-patna-product-reviews) | Consult the original providers for distribution terms. |
+
+</details>
+
+<details>
+<summary>Weekly experiments, ablations and published comparisons</summary>
 
 Select **Python (Indic NLU)** in VS Code or Jupyter. Run each notebook from top to bottom in a fresh kernel. For all experiments, run Week 1, Week 2 A and B, Week 3 A through D and Week 4 A and B in order. For the final experiment you can skip Week 3 and use its saved settings and scores. You can start from the repository root or the corresponding week folder. The first run needs internet access for the datasets and XLM-R weights. Keep several GB free for local files.
 
@@ -44,7 +105,7 @@ I normalised whitespace and digits, removed URLs, email addresses and mentions, 
 
 ### Current dataset
 
-Week 2 A builds `Week_2/data/week2_dataset_three_class.csv` locally. Weeks 2, 3 and 4 use this same file. Git tracks the two inputs and [dataset_summary.csv](Week_2/data/dataset_summary.csv). The generated review text, embedding caches and model checkpoints stay local.
+Week 2 A builds `Week_2/data/week2_dataset_three_class.csv` locally. Weeks 2, 3 and 4 use this same file. Git tracks the two inputs and [dataset_summary.csv](Week_2/data/dataset_summary.csv). The generated review text, embedding caches and training runs stay out of Git.
 
 | Source | Train | Validation | Test |
 |---|---:|---:|---:|
@@ -217,7 +278,7 @@ classify(["यह किताब मुझे बहुत पसंद आई�
 
 For product reviews, use `classify(["इस फोन में दो सिम लगते हैं।"], review_head=review_head)` to change only the sentiment prediction.
 
-The weights, logits, example-level predictions and review queue stay in `Week_4/outputs/local/`. A new clone must train the model before making predictions. Allow about 1.1 GB for the Week 4 checkpoint alone. The [final report](Reports/Week4_Report.pdf) includes six confusion matrices, the tokenizer analysis and checks on uncertain Factual labels and Neutral sentiment in Hindi product reviews.
+The weights, logits, example-level predictions and review queue stay in `Week_4/outputs/local/`. The final notebooks also support inference from released weights. Allow about 1.1 GB for the Week 4 checkpoint alone. The [Week 4 report](Reports/Week4_Report.pdf) includes six confusion matrices, the tokenizer analysis and checks on uncertain Factual labels and Neutral sentiment in Hindi product reviews.
 
 ## Week 4 B — Optimisation
 
@@ -277,3 +338,5 @@ For sentiment I trained linear classifiers and three neural networks per languag
 The [paired intervals](Week_4/outputs/refined_paired_results.csv) compare the second pass with Week 4 and the first pass. The [class breakdown](Week_4/outputs/refined_per_class.csv) and [validation choices](Week_4/outputs/refined_sentiment_validation.csv) show where gains were limited. Earlier test errors informed this work, so the comparisons are exploratory. Questions and reviews still come from different sources.
 
 Use `IndicClassifier(refined=False)` for the first pass. The [source manifest](Week_4/outputs/question_sources.json) records the first 16 MiB sampled from each training file of [L3Cube IndicSQuAD](https://huggingface.co/datasets/l3cube-pune/indic-squad), Endait et al. (2025), CC BY 4.0.
+
+</details>

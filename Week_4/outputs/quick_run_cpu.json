@@ -1,0 +1,77 @@
+{
+  "hardware": "CPU",
+  "fp16": false,
+  "quick": true,
+  "target_labels": false,
+  "train_rows": 500,
+  "history": [
+    {
+      "epoch": 1,
+      "seconds": 69.60094591701636,
+      "peak_GiB": null,
+      "loss": 1.3443499603271485,
+      "val_sentiment": 0.23589743589743592,
+      "val_intent": 0.28380187416332
+    }
+  ],
+  "results": [
+    {
+      "task": "sentiment",
+      "language": "hi",
+      "n": 73,
+      "accuracy": 0.4520547945205479,
+      "macro_f1": 0.25023342670401494,
+      "micro_f1": 0.4520547945205479
+    },
+    {
+      "task": "sentiment",
+      "language": "bn",
+      "n": 88,
+      "accuracy": 0.45454545454545453,
+      "macro_f1": 0.33436465287955275,
+      "micro_f1": 0.45454545454545453
+    },
+    {
+      "task": "sentiment",
+      "language": "mr",
+      "n": 101,
+      "accuracy": 0.31683168316831684,
+      "macro_f1": 0.16040100250626566,
+      "micro_f1": 0.31683168316831684
+    },
+    {
+      "task": "intent",
+      "language": "hi",
+      "n": 107,
+      "accuracy": 0.8691588785046729,
+      "macro_f1": 0.31,
+      "micro_f1": 0.8691588785046729
+    },
+    {
+      "task": "intent",
+      "language": "bn",
+      "n": 84,
+      "accuracy": 0.9285714285714286,
+      "macro_f1": 0.32098765432098764,
+      "micro_f1": 0.9285714285714286
+    },
+    {
+      "task": "intent",
+      "language": "mr",
+      "n": 74,
+      "accuracy": 0.8783783783783784,
+      "macro_f1": 0.3117505995203837,
+      "micro_f1": 0.8783783783783784
+    }
+  ],
+  "dataset_sha256": "f53a22328a19fcefa9e96b936c5de0f1b7d611207543465e5b0be989438138cf",
+  "model": "xlm-roberta-base",
+  "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+  "seed": 42,
+  "batch_size": 32,
+  "accumulate": 2,
+  "max_length": 128,
+  "encoder_lr": 2e-05,
+  "head_lr": 0.0005,
+  "precision": "float32"
+}
